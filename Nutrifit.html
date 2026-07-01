@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriFit AI — Know Exactly What Your Body Needs</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'], display: ['Playfair Display', 'serif'] },
+      colors: {
+        emerald: { 50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b' },
+        coral: { 400:'#fb923c',500:'#f97316',600:'#ea580c' },
+        surface: { 50:'#fafbfc',100:'#f1f5f9',200:'#e2e8f0',800:'#111827',900:'#0b0f19',950:'#070a12' }
+      }
+    }
+  }
+}
+</script>
+<style>
+:root {
+  --bg:#fafbfc;--bg2:#fff;--bg3:#f1f5f9;--tx:#0f172a;--tx2:#475569;--tx3:#94a3b8;
+  --accent:#059669;--accent-l:#10b981;--accent-d:#047857;--hi:#f97316;--hi-l:#fb923c;
+  --card:rgba(255,255,255,0.85);--card-b:rgba(0,0,0,0.06);--glass:rgba(255,255,255,0.6);--glass-b:rgba(255,255,255,0.3);
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg:0 4px 24px rgba(0,0,0,0.08);
+}
+.dark {
+  --bg:#0b0f19;--bg2:#111827;--bg3:#1e293b;--tx:#f1f5f9;--tx2:#94a3b8;--tx3:#64748b;
+  --card:rgba(30,41,59,0.8);--card-b:rgba(255,255,255,0.06);--glass:rgba(30,41,59,0.6);--glass-b:rgba(255,255,255,0.08);
+  --shadow:0 1px 3px rgba(0,0,0,0.2),0 4px 12px rgba(0,0,0,0.15);
+  --shadow-lg:0 4px 24px rgba(0,0,0,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--tx);transition:background .4s,color .4s;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--tx3);border-radius:3px}
+
+/* Glassmorphism */
+.glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-b);box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:16px;box-shadow:var(--shadow);transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+
+/* Gradient text */
+.grad-text{background:linear-gradient(135deg,var(--accent),var(--hi));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Hero orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.4;animation:float 8s ease-in-out infinite}
+.orb-1{width:400px;height:400px;background:#10b981;top:-100px;left:-100px;animation-delay:0s}
+.orb-2{width:350px;height:350px;background:#f97316;bottom:-80px;right:-80px;animation-delay:-3s}
+.orb-3{width:250px;height:250px;background:#06b6d4;top:50%;left:60%;animation-delay:-5s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-30px) scale(1.05)}66%{transform:translate(-20px,20px) scale(.95)}}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* Page transitions */
+.page-enter{animation:pageIn .4s ease-out}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Sidebar */
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;color:var(--tx2);transition:all .2s;cursor:pointer;font-size:.9rem;font-weight:500}
+.sidebar-link:hover,.sidebar-link.active{background:rgba(5,150,105,0.1);color:var(--accent)}
+.dark .sidebar-link:hover,.dark .sidebar-link.active{background:rgba(16,185,129,0.12);color:var(--accent-l)}
+
+/* Circular progress */
+.circle-progress{transform:rotate(-90deg)}
+.circle-bg{fill:none;stroke:var(--bg3);stroke-width:6}
+.circle-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+
+/* Water bottle */
+.bottle{width:80px;height:200px;border:3px solid var(--tx3);border-radius:0 0 24px 24px;position:relative;overflow:hidden;margin:0 auto}
+.bottle-neck{width:40px;height:30px;border:3px solid var(--tx3);border-bottom:none;border-radius:8px 8px 0 0;margin:0 auto;position:relative;z-index:2}
+.bottle-water{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#06b6d4,#0891b2);transition:height .6s ease;border-radius:0 0 20px 20px}
+.bottle-water::before{content:'';position:absolute;top:-8px;left:0;right:0;height:16px;background:linear-gradient(180deg,rgba(6,182,212,0),#06b6d4);border-radius:50%;animation:wave 2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* Chat */
+.chat-bubble{max-width:80%;padding:12px 16px;border-radius:16px;font-size:.9rem;line-height:1.5}
+.chat-user{background:var(--accent);color:#fff;border-bottom-right-radius:4px;margin-left:auto}
+.chat-ai{background:var(--bg3);color:var(--tx);border-bottom-left-radius:4px}
+.dark .chat-ai{background:var(--card)}
+.typing-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--tx3);animation:typingBounce .6s ease-in-out infinite}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* Modal overlay */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-overlay.open .modal-content{transform:scale(1);opacity:1}
+.modal-content{background:var(--bg2);border-radius:20px;padding:32px;max-width:440px;width:90%;max-height:90vh;overflow-y:auto;transform:scale(.95);opacity:0;transition:all .3s}
+
+/* Input styles */
+.input{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--card-b);background:var(--bg);color:var(--tx);font-size:.9rem;transition:border-color .2s,box-shadow .2s;outline:none;font-family:inherit}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(5,150,105,0.12)}
+.dark .input{background:var(--bg3)}
+
+/* Button styles */
+.btn{padding:12px 24px;border-radius:12px;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s;border:none;font-family:inherit;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-d);transform:translateY(-1px);box-shadow:0 4px 12px rgba(5,150,105,0.3)}
+.btn-secondary{background:var(--bg3);color:var(--tx);border:1px solid var(--card-b)}.btn-secondary:hover{background:var(--card-b)}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}.btn-outline:hover{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;color:var(--tx2);padding:8px 12px}.btn-ghost:hover{background:var(--bg3);color:var(--tx)}
+.btn-hi{background:var(--hi);color:#fff}.btn-hi:hover{background:var(--hi-l);transform:translateY(-1px)}
+.btn-sm{padding:8px 16px;font-size:.8rem;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:14px;background:var(--bg2);border:1px solid var(--card-b);box-shadow:var(--shadow-lg);z-index:200;transform:translateY(100px);opacity:0;transition:all .4s;font-size:.9rem;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* Replace animation */
+.replace-out{animation:slideOut .3s ease forwards}
+.replace-in{animation:slideIn .3s ease forwards}
+@keyframes slideOut{to{opacity:0;transform:translateX(-20px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* Step indicator */
+.step-dot{width:10px;height:10px;border-radius:50%;background:var(--bg3);transition:all .3s}
+.step-dot.active{background:var(--accent);width:28px;border-radius:5px}
+.step-dot.done{background:var(--accent)}
+
+/* Pricing toggle */
+.pricing-toggle{width:48px;height:26px;border-radius:13px;background:var(--bg3);position:relative;cursor:pointer;transition:background .3s}
+.pricing-toggle.on{background:var(--accent)}
+.pricing-toggle::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.pricing-toggle.on::after{transform:translateX(22px)}
+
+/* FAQ */
+.faq-answer{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .4s}
+.faq-answer.open{max-height:300px;padding-top:12px}
+
+/* Mobile sidebar */
+.mobile-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:49;opacity:0;pointer-events:none;transition:opacity .3s}
+.mobile-overlay.open{opacity:1;pointer-events:auto}
+
+/* Pulse animation for notifications */
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(5,150,105,0.4)}50%{box-shadow:0 0 0 8px rgba(5,150,105,0)}}
+
+@media(max-width:768px){
+  .orb{opacity:.2;filter:blur(60px)}
+  .orb-1{width:200px;height:200px}.orb-2{width:180px;height:180px}.orb-3{width:140px;height:140px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LANDING PAGE ===== -->
+<div id="landing-page">
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 glass" id="landing-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-coral-500 flex items-center justify-center">
+          <i class="fa-solid fa-leaf text-white text-sm"></i>
+        </div>
+        <span class="font-bold text-lg" style="color:var(--tx)">NutriFit AI</span>
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#features" class="text-sm font-medium" style="color:var(--tx2)" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--tx2)'">Features</a>
+        <a href="#pricing" class="text-sm font-medium" style="color:var(--tx2)" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--tx2)'">Pricing</a>
+        <a href="#faq" class="text-sm font-medium" style="color:var(--tx2)" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--tx2)'">FAQ</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDark()" class="btn-ghost rounded-full w-9 h-9 flex items-center justify-center" aria-label="Toggle dark mode"><i class="fa-solid fa-moon text-sm" id="dark-icon-landing"></i></button>
+        <button onclick="openAuth('login')" class="btn btn-secondary btn-sm hidden sm:inline-flex">Log In</button>
+        <button onclick="openAuth('register')" class="btn btn-primary btn-sm">Get Started</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-4 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-medium mb-8" style="color:var(--accent)">
+        <i class="fa-solid fa-sparkles"></i> Powered by Advanced AI Nutrition Engine
+      </div>
+      <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-900 leading-tight mb-6" style="color:var(--tx)">
+        Know Exactly What<br>Your Body <span class="grad-text">Needs.</span>
+      </h1>
+      <p class="text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed" style="color:var(--tx2)">
+        Personalized nutrition, muscle-building plans, calorie tracking, AI meal suggestions, and progress tracking — all in one place.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+        <button onclick="openAuth('register')" class="btn btn-primary text-base px-8 py-3.5"><i class="fa-solid fa-bolt"></i> Start Free Trial</button>
+        <button onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})" class="btn btn-secondary text-base px-8 py-3.5"><i class="fa-solid fa-play"></i> See How It Works</button>
+      </div>
+      <!-- Hero preview card -->
+      <div class="glass rounded-2xl p-4 sm:p-6 max-w-3xl mx-auto" style="box-shadow:var(--shadow-lg)">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-3 h-3 rounded-full bg-red-400"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+          <div class="w-3 h-3 rounded-full bg-green-400"></div>
+          <span class="text-xs ml-2" style="color:var(--tx3)">NutriFit AI Dashboard</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-xl p-3" style="background:var(--bg3)"><div class="text-xs mb-1" style="color:var(--tx3)">Calories</div><div class="font-bold text-lg" style="color:var(--tx)">2,150</div><div class="text-xs" style="color:var(--accent)"><i class="fa-solid fa-arrow-up text-[10px]"></i> 85% goal</div></div>
+          <div class="rounded-xl p-3" style="background:var(--bg3)"><div class="text-xs mb-1" style="color:var(--tx3)">Protein</div><div class="font-bold text-lg" style="color:var(--tx)">142g</div><div class="text-xs" style="color:var(--hi)"><i class="fa-solid fa-arrow-up text-[10px]"></i> 92% goal</div></div>
+          <div class="rounded-xl p-3" style="background:var(--bg3)"><div class="text-xs mb-1" style="color:var(--tx3)">Weight</div><div class="font-bold text-lg" style="color:var(--tx)">74.2kg</div><div class="text-xs" style="color:var(--accent)"><i class="fa-solid fa-arrow-down text-[10px]"></i> -0.4kg</div></div>
+          <div class="rounded-xl p-3" style="background:var(--bg3)"><div class="text-xs mb-1" style="color:var(--tx3)">Water</div><div class="font-bold text-lg" style="color:var(--tx)">2.1L</div><div class="text-xs" style="color:var(--tx3)">of 3L goal</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-24 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <span class="text-sm font-semibold tracking-wider uppercase" style="color:var(--accent)">Features</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-800 mt-3 mb-4" style="color:var(--tx)">Everything You Need to Transform</h2>
+        <p class="max-w-xl mx-auto" style="color:var(--tx2)">From AI-generated meal plans to progress tracking, we've built every tool you need on your fitness journey.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card p-6 reveal" style="transition-delay:.05s"><div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center mb-4"><i class="fa-solid fa-brain text-emerald-600 text-lg"></i></div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">AI Meal Generator</h3><p class="text-sm leading-relaxed" style="color:var(--tx2)">Get personalized breakfast, lunch, dinner, and snack plans tailored to your goals, budget, and taste.</p></div>
+        <div class="card p-6 reveal" style="transition-delay:.1s"><div class="w-12 h-12 rounded-xl bg-orange-50 dark:bg-orange-900/30 flex items-center justify-center mb-4"><i class="fa-solid fa-exchange-alt text-orange-500 text-lg"></i></div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Instant Meal Replacement</h3><p class="text-sm leading-relaxed" style="color:var(--tx2)">Don't like an ingredient? Tap replace and AI swaps it with a nutritionally equivalent alternative instantly.</p></div>
+        <div class="card p-6 reveal" style="transition-delay:.15s"><div class="w-12 h-12 rounded-xl bg-cyan-50 dark:bg-cyan-900/30 flex items-center justify-center mb-4"><i class="fa-solid fa-indian-rupee-sign text-cyan-600 text-lg"></i></div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Budget Mode</h3><p class="text-sm leading-relaxed" style="color:var(--tx2)">Set your daily budget from ₹150 to ₹700 and get meal plans that fit your wallet perfectly.</p></div>
+        <div class="card p-6 reveal" style="transition-delay:.2s"><div class="w-12 h-12 rounded-xl bg-violet-50 dark:bg-violet-900/30 flex items-center justify-center mb-4"><i class="fa-solid fa-dumbbell text-violet-600 text-lg"></i></div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Workout Planner</h3><p class="text-sm leading-relaxed" style="color:var(--tx2)">Choose from Push-Pull-Legs, Upper-Lower, Bro Split, or home workouts with progressive overload tracking.</p></div>
+        <div class="card p-6 reveal" style="transition-delay:.25s"><div class="w-12 h-12 rounded-xl bg-pink-50 dark:bg-pink-900/30 flex items-center justify-center mb-4"><i class="fa-solid fa-chart-line text-pink-600 text-lg"></i></div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Progress Analytics</h3><p class="text-sm leading-relaxed" style="color:var(--tx2)">Track weight, calories, protein, body measurements, and strength records with beautiful charts.</p></div>
+        <div class="card p-6 reveal" style="transition-delay:.3s"><div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mb-4"><i class="fa-solid fa-comments text-amber-600 text-lg"></i></div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">AI Coach Chat</h3><p class="text-sm leading-relaxed" style="color:var(--tx2)">Ask anything — "What should I eat with only eggs and rice?" — and get instant, personalized answers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-24 px-4" style="background:var(--bg3)">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <span class="text-sm font-semibold tracking-wider uppercase" style="color:var(--accent)">How It Works</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-800 mt-3" style="color:var(--tx)">Three Steps to Your Best Body</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center reveal" style="transition-delay:.05s"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mx-auto mb-5 text-white text-xl font-bold">1</div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Tell Us About You</h3><p class="text-sm" style="color:var(--tx2)">Share your age, weight, goals, diet preferences, budget, and medical conditions.</p></div>
+        <div class="text-center reveal" style="transition-delay:.15s"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-coral-500 to-coral-600 flex items-center justify-center mx-auto mb-5 text-white text-xl font-bold">2</div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">AI Builds Your Plan</h3><p class="text-sm" style="color:var(--tx2)">Our engine calculates your BMR, TDEE, macros, and generates a complete meal and workout plan.</p></div>
+        <div class="text-center reveal" style="transition-delay:.25s"><div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center mx-auto mb-5 text-white text-xl font-bold">3</div><h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Track and Adapt</h3><p class="text-sm" style="color:var(--tx2)">Log meals, track progress, chat with your AI coach, and watch your body transform.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-24 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <span class="text-sm font-semibold tracking-wider uppercase" style="color:var(--accent)">Testimonials</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-800 mt-3" style="color:var(--tx)">Loved by Thousands</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="card p-6 reveal" style="transition-delay:.05s"><div class="flex items-center gap-1 mb-4"><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i></div><p class="text-sm mb-4 leading-relaxed" style="color:var(--tx2)">"I lost 8kg in 2 months. The meal replacement feature is genius — I hate paneer and it instantly gave me tofu alternatives with the same macros."</p><div class="flex items-center gap-3"><img src="https://picsum.photos/seed/user1/40/40.jpg" class="w-10 h-10 rounded-full object-cover" alt="User"><div><div class="font-semibold text-sm" style="color:var(--tx)">Priya Sharma</div><div class="text-xs" style="color:var(--tx3)">Lost 8kg in 2 months</div></div></div></div>
+        <div class="card p-6 reveal" style="transition-delay:.15s"><div class="flex items-center gap-1 mb-4"><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i></div><p class="text-sm mb-4 leading-relaxed" style="color:var(--tx2)">"Budget mode is a game changer. As a college student, getting a ₹200/day plan with 140g protein seemed impossible until NutriFit AI."</p><div class="flex items-center gap-3"><img src="https://picsum.photos/seed/user2/40/40.jpg" class="w-10 h-10 rounded-full object-cover" alt="User"><div><div class="font-semibold text-sm" style="color:var(--tx)">Rahul Verma</div><div class="text-xs" style="color:var(--tx3)">Gained 5kg muscle</div></div></div></div>
+        <div class="card p-6 reveal" style="transition-delay:.25s"><div class="flex items-center gap-1 mb-4"><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star text-amber-400 text-sm"></i><i class="fa-solid fa-star-half-stroke text-amber-400 text-sm"></i></div><p class="text-sm mb-4 leading-relaxed" style="color:var(--tx2)">"The AI coach feels like having a nutritionist on call 24/7. I asked what to cook with just eggs and bread and got a perfect high-protein meal."</p><div class="flex items-center gap-3"><img src="https://picsum.photos/seed/user3/40/40.jpg" class="w-10 h-10 rounded-full object-cover" alt="User"><div><div class="font-semibold text-sm" style="color:var(--tx)">Ananya Iyer</div><div class="text-xs" style="color:var(--tx3)">Maintaining 18% body fat</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="py-24 px-4" style="background:var(--bg3)">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12 reveal">
+        <span class="text-sm font-semibold tracking-wider uppercase" style="color:var(--accent)">Pricing</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-800 mt-3 mb-6" style="color:var(--tx)">Simple, Transparent Pricing</h2>
+        <div class="flex items-center justify-center gap-3"><span class="text-sm font-medium" style="color:var(--tx2)">Monthly</span><div class="pricing-toggle" id="pricing-toggle" onclick="togglePricing()"></div><span class="text-sm font-medium" style="color:var(--tx2)">Yearly</span><span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">Save 40%</span></div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="card p-7 reveal" style="transition-delay:.05s"><div class="text-sm font-semibold mb-1" style="color:var(--tx2)">Free</div><div class="text-3xl font-900 mb-1" style="color:var(--tx)">₹0</div><div class="text-xs mb-6" style="color:var(--tx3)">Forever free</div><ul class="space-y-3 mb-8"><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Basic calorie tracking</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> 5 AI meals/month</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Water tracker</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx3)"><i class="fa-solid fa-xmark text-xs"></i> Advanced analytics</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx3)"><i class="fa-solid fa-xmark text-xs"></i> Workout plans</li></ul><button onclick="openAuth('register')" class="btn btn-secondary w-full justify-center">Get Started</button></div>
+        <div class="card p-7 relative reveal" style="transition-delay:.15s;border:2px solid var(--accent)"><div class="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-1 rounded-full bg-emerald-600 text-white">Most Popular</div><div class="text-sm font-semibold mb-1" style="color:var(--accent)">Pro</div><div class="text-3xl font-900 mb-1" style="color:var(--tx)" id="pro-price">₹499</div><div class="text-xs mb-6" style="color:var(--tx3)" id="pro-period">/month</div><ul class="space-y-3 mb-8"><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Unlimited AI meals</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Meal replacement</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Budget mode</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Workout plans</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Progress analytics</li></ul><button onclick="openAuth('register')" class="btn btn-primary w-full justify-center">Start 7-Day Free Trial</button></div>
+        <div class="card p-7 reveal" style="transition-delay:.25s"><div class="text-sm font-semibold mb-1" style="color:var(--hi)">Elite</div><div class="text-3xl font-900 mb-1" style="color:var(--tx)" id="elite-price">₹999</div><div class="text-xs mb-6" style="color:var(--tx3)" id="elite-period">/month</div><ul class="space-y-3 mb-8"><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Everything in Pro</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> PDF meal plans</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Shopping lists</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Priority AI coach</li><li class="flex items-center gap-2 text-sm" style="color:var(--tx2)"><i class="fa-solid fa-check text-emerald-500 text-xs"></i> Monthly reports</li></ul><button onclick="openAuth('register')" class="btn btn-hi w-full justify-center">Go Elite</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-24 px-4">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <span class="text-sm font-semibold tracking-wider uppercase" style="color:var(--accent)">FAQ</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-800 mt-3" style="color:var(--tx)">Common Questions</h2>
+      </div>
+      <div class="space-y-3 reveal" id="faq-list"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 border-t" style="border-color:var(--card-b)">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2"><div class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-coral-500 flex items-center justify-center"><i class="fa-solid fa-leaf text-white text-xs"></i></div><span class="font-bold" style="color:var(--tx)">NutriFit AI</span></div>
+      <div class="flex items-center gap-6 text-sm" style="color:var(--tx3)"><a href="#" class="hover:underline">Privacy</a><a href="#" class="hover:underline">Terms</a><a href="#" class="hover:underline">Contact</a></div>
+      <div class="text-sm" style="color:var(--tx3)">&copy; 2025 NutriFit AI. All rights reserved.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal-content" id="auth-content"></div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"><i class="fa-solid fa-check-circle text-emerald-500"></i><span id="toast-msg"></span></div>
+
+<!-- ===== APP SHELL ===== -->
+<div id="app-shell" class="hidden min-h-screen flex">
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" id="mobile-overlay" onclick="closeMobileSidebar()"></div>
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 h-screen w-64 flex-shrink-0 z-50 flex flex-col -translate-x-full md:translate-x-0 transition-transform" style="background:var(--bg2);border-right:1px solid var(--card-b)">
+    <div class="p-5 flex items-center justify-between">
+      <div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-coral-500 flex items-center justify-center"><i class="fa-solid fa-leaf text-white text-sm"></i></div><span class="font-bold text-lg" style="color:var(--tx)">NutriFit AI</span></div>
+      <button class="btn-ghost md:hidden" onclick="closeMobileSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <nav class="flex-1 px-3 space-y-1 overflow-y-auto" id="sidebar-nav"></nav>
+    <div class="p-4 border-t" style="border-color:var(--card-b)">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white font-bold text-sm" id="sidebar-avatar">U</div>
+        <div class="flex-1 min-w-0"><div class="font-semibold text-sm truncate" style="color:var(--tx)" id="sidebar-name">User</div><div class="text-xs truncate" style="color:var(--tx3)">Pro Plan</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm w-full justify-start text-red-500" onclick="logout()"><i class="fa-solid fa-sign-out-alt"></i> Log Out</button>
+    </div>
+  </aside>
+  <!-- Main content -->
+  <main class="flex-1 min-h-screen" style="background:var(--bg)">
+    <header class="sticky top-0 z-40 glass flex items-center justify-between px-4 sm:px-6 h-14">
+      <button class="btn-ghost md:hidden" onclick="openMobileSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <h2 class="font-bold text-lg" style="color:var(--tx)" id="page-title">Dashboard</h2>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleDark()" class="btn-ghost rounded-full w-9 h-9 flex items-center justify-center" aria-label="Toggle dark mode"><i class="fa-solid fa-moon text-sm" id="dark-icon-app"></i></button>
+        <button class="btn-ghost rounded-full w-9 h-9 flex items-center justify-center relative pulse" aria-label="Notifications"><i class="fa-solid fa-bell text-sm"></i><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500"></span></button>
+      </div>
+    </header>
+    <div class="p-4 sm:p-6 max-w-6xl mx-auto page-enter" id="main-content"></div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   NUTRIFIT AI — Complete Application Logic
+   ============================================================ */
+
+// ─── State ───
+const S = {
+  dark: false, page: 'landing', authMode: 'login',
+  user: null, profile: null, wizardStep: 0,
+  meals: null, water: 0, waterGoal: 3000,
+  chatMessages: [], chatLoading: false,
+  progressData: { weights: [], calories: [], protein: [] },
+  selectedDay: 0, budget: 400, workoutPlan: 'ppl',
+  groceryChecked: {}
+};
+
+// ─── Indian Food Database ───
+const FOODS = [
+  {id:1,name:'Chapati',serving:'1 piece (40g)',cal:120,p:3.5,c:20,f:3.5,cat:'grains',veg:true,cost:2,icon:'🫓'},
+  {id:2,name:'Rice (Cooked)',serving:'1 cup (200g)',cal:230,p:4.5,c:50,f:0.5,cat:'grains',veg:true,cost:5,icon:'🍚'},
+  {id:3,name:'Dal (Toor)',serving:'1 cup (200ml)',cal:170,p:9,c:28,f:1,cat:'legumes',veg:true,cost:8,icon:'🥘'},
+  {id:4,name:'Paneer',serving:'100g',cal:265,p:18,c:3,f:20,cat:'protein',veg:true,cost:30,icon:'🧀'},
+  {id:5,name:'Egg (Whole)',serving:'1 egg (50g)',cal:78,p:6,c:0.5,f:5,cat:'protein',veg:false,cost:6,icon:'🥚'},
+  {id:6,name:'Egg White',serving:'1 white (33g)',cal:17,p:3.6,c:0.3,f:0,cat:'protein',veg:false,cost:4,icon:'🥚'},
+  {id:7,name:'Chicken Breast',serving:'100g',cal:165,p:31,c:0,f:3.6,cat:'protein',veg:false,cost:35,icon:'🍗'},
+  {id:8,name:'Fish (Rohu)',serving:'100g',cal:97,p:17,c:0,f:3,cat:'protein',veg:false,cost:40,icon:'🐟'},
+  {id:9,name:'Curd',serving:'1 cup (200g)',cal:98,p:11,c:4,f:4.5,cat:'dairy',veg:true,cost:12,icon:'🥛'},
+  {id:10,name:'Milk',serving:'1 glass (250ml)',cal:150,p:8,c:12,f:8,cat:'dairy',veg:true,cost:8,icon:'🥛'},
+  {id:11,name:'Banana',serving:'1 medium (120g)',cal:105,p:1.3,c:27,f:0.4,cat:'fruit',veg:true,cost:5,icon:'🍌'},
+  {id:12,name:'Peanut Butter',serving:'2 tbsp (32g)',cal:190,p:7,c:6,f:16,cat:'fats',veg:true,cost:15,icon:'🥜'},
+  {id:13,name:'Oats',serving:'40g dry',cal:150,p:5,c:27,f:3,cat:'grains',veg:true,cost:6,icon:'🥣'},
+  {id:14,name:'Poha',serving:'1 cup cooked',cal:180,p:3,c:38,f:1,cat:'grains',veg:true,cost:5,icon:'🥣'},
+  {id:15,name:'Upma',serving:'1 cup',cal:210,p:5,c:35,f:6,cat:'grains',veg:true,cost:7,icon:'🥣'},
+  {id:16,name:'Idli',serving:'2 pieces',cal:130,p:4,c:28,f:0.4,cat:'grains',veg:true,cost:6,icon:'🍚'},
+  {id:17,name:'Dosa',serving:'1 plain',cal:120,p:3,c:18,f:4,cat:'grains',veg:true,cost:8,icon:'🫓'},
+  {id:18,name:'Rajma',serving:'1 cup',cal:210,p:12,c:36,f:1,cat:'legumes',veg:true,cost:10,icon:'🥘'},
+  {id:19,name:'Chole',serving:'1 cup',cal:220,p:10,c:35,f:3,cat:'legumes',veg:true,cost:10,icon:'🥘'},
+  {id:20,name:'Sprouts',serving:'1 cup',cal:100,p:7,c:13,f:1,cat:'legumes',veg:true,cost:6,icon:'🌱'},
+  {id:21,name:'Soy Chunks',serving:'40g dry',cal:170,p:26,c:10,f:0.5,cat:'protein',veg:true,cost:5,icon:'🫘'},
+  {id:22,name:'Tofu',serving:'100g',cal:76,p:8,c:2,f:4.8,cat:'protein',veg:true,cost:25,icon:'🧊'},
+  {id:23,name:'Whey Protein',serving:'1 scoop (30g)',cal:120,p:24,c:3,f:1,cat:'supplement',veg:true,cost:30,icon:'🥤'},
+  {id:24,name:'Apple',serving:'1 medium',cal:95,p:0.5,c:25,f:0.3,cat:'fruit',veg:true,cost:15,icon:'🍎'},
+  {id:25,name:'Almonds',serving:'10 pieces',cal:70,p:2.6,c:2.4,f:6,cat:'fats',veg:true,cost:10,icon:'🥜'},
+  {id:26,name:'Sweet Potato',serving:'1 medium (150g)',cal:130,p:2,c:30,f:0.1,cat:'grains',veg:true,cost:8,icon:'🍠'},
+  {id:27,name:'Palak Paneer',serving:'1 cup',cal:230,p:14,c:8,f:16,cat:'curry',veg:true,cost:35,icon:'🥬'},
+  {id:28,name:'Chicken Curry',serving:'1 cup',cal:250,p:22,c:10,f:13,cat:'curry',veg:false,cost:40,icon:'🍗'},
+  {id:29,name:'Dal Makhani',serving:'1 cup',cal:240,p:9,c:28,f:12,cat:'curry',veg:true,cost:20,icon:'🥘'},
+  {id:30,name:'Sambhar',serving:'1 cup',cal:130,p:6,c:20,f:3,cat:'curry',veg:true,cost:8,icon:'🥘'},
+  {id:31,name:'Moong Dal',serving:'1 cup',cal:150,p:10,c:24,f:1,cat:'legumes',veg:true,cost:8,icon:'🥘'},
+  {id:32,name:'Paratha',serving:'1 piece',cal:200,p:4,c:28,f:8,cat:'grains',veg:true,cost:5,icon:'🫓'},
+  {id:33,name:'Greek Yogurt',serving:'150g',cal:100,p:17,c:6,f:0.7,cat:'dairy',veg:true,cost:20,icon:'🥛'},
+  {id:34,name:'Lassi',serving:'1 glass',cal:150,p:4,c:22,f:5,cat:'dairy',veg:true,cost:15,icon:'🥛'},
+  {id:35,name:'Chana',serving:'1 cup cooked',cal:270,p:15,c:45,f:4,cat:'legumes',veg:true,cost:8,icon:'🫘'},
+  {id:36,name:'Mutton',serving:'100g',cal:258,p:26,c:0,f:16,cat:'protein',veg:false,cost:60,icon:'🥩'},
+  {id:37,name:'Prawns',serving:'100g',cal:99,p:24,c:0.2,f:0.3,cat:'protein',veg:false,cost:70,icon:'🦐'},
+  {id:38,name:'Roti (Whole Wheat)',serving:'1 piece',cal:110,p:3.5,c:18,f:3,cat:'grains',veg:true,cost:2,icon:'🫓'},
+  {id:39,name:'Khichdi',serving:'1 cup',cal:200,p:7,c:32,f:5,cat:'grains',veg:true,cost:8,icon:'🥣'},
+  {id:40,name:'Mixed Veg Sabzi',serving:'1 cup',cal:120,p:3,c:15,f:5,cat:'vegetable',veg:true,cost:12,icon:'🥕'},
+  {id:41,name:'Boiled Eggs (2)',serving:'2 eggs',cal:156,p:12,c:1,f:10,cat:'protein',veg:false,cost:12,icon:'🥚'},
+  {id:42,name:'Besan Chilla',serving:'2 pieces',cal:200,p:8,c:25,f:8,cat:'grains',veg:true,cost:8,icon:'🫓'},
+  {id:43,name:'Daliya',serving:'1 cup cooked',cal:180,p:5,c:32,f:3,cat:'grains',veg:true,cost:6,icon:'🥣'},
+  {id:44,name:'Paneer Tikka',serving:'150g',cal:280,p:18,c:6,f:20,cat:'protein',veg:true,cost:40,icon:'🧀'},
+  {id:45,name:'Egg Bhurji',serving:'2 eggs',cal:200,p:14,c:3,f:14,cat:'protein',veg:false,cost:15,icon:'🥚'},
+  {id:46,name:'Masala Oats',serving:'1 cup',cal:200,p:6,c:34,f:4,cat:'grains',veg:true,cost:10,icon:'🥣'},
+  {id:47,name:'Coconut Water',serving:'1 glass (250ml)',cal:45,p:1.5,c:9,f:0.5,cat:'beverage',veg:true,cost:15,icon:'🥥'},
+  {id:48,name:'Buttermilk',serving:'1 glass',cal:40,p:2,c:5,f:1,cat:'dairy',veg:true,cost:5,icon:'🥛'},
+  {id:49,name:'Dates',serving:'3 pieces',cal:60,p:0.5,c:16,f:0,cat:'fruit',veg:true,cost:5,icon:'🌴'},
+  {id:50,name:'Ghee',serving:'1 tsp (5g)',cal:45,p:0,c:0,f:5,cat:'fats',veg:true,cost:5,icon:'🧈'}
+];
+
+// ─── FAQ Data ───
+const FAQS = [
+  {q:'How does the AI meal generator work?',a:'Our AI engine uses your profile data — age, weight, goals, budget, diet preference, and medical conditions — to calculate your exact macro needs using scientifically validated formulas (Mifflin-St Jeor for BMR, activity multipliers for TDEE). It then selects from our database of 500+ Indian foods to create balanced meals that hit your targets within budget.'},
+  {q:'Can I replace foods I don\'t like?',a:'Absolutely! Every food item in your meal plan has a "Replace" button. Tap it and AI instantly suggests nutritionally equivalent alternatives. For example, if you don\'t like paneer, it might suggest tofu, soy chunks, or extra eggs — all with similar protein content.'},
+  {q:'How accurate is the budget mode?',a:'We use average market prices across Indian cities updated regularly. Your meal plan will stay within ±10% of your set daily budget. We prioritize affordable high-protein options like eggs, soy chunks, dal, and seasonal vegetables.'},
+  {q:'Is this suitable for vegetarians and vegans?',a:'Yes! We have dedicated diet modes for Vegetarian, Vegan, and Eggitarian preferences. Our Indian food database is heavily weighted toward plant-based proteins — dal, rajma, chole, soy chunks, paneer/tofu, sprouts, and more.'},
+  {q:'Can I use NutriFit AI for weight loss?',a:'NutriFit AI supports three goals: Lose Fat, Gain Muscle, and Maintain. For fat loss, we create a calculated calorie deficit (typically 300-500 kcal below TDEE) while keeping protein high to preserve muscle mass. Progress tracking helps you adjust as you go.'},
+  {q:'What workout plans are available?',a:'We offer Push-Pull-Legs (3-6 days), Upper-Lower (4 days), Bro Split (5 days), and Home Workout (no equipment needed). Each plan includes exercises, sets, reps, and progressive overload tracking to ensure continuous improvement.'}
+];
+
+// ─── Sidebar Navigation ───
+const NAV = [
+  {id:'dashboard',icon:'fa-solid fa-grid-2',label:'Dashboard'},
+  {id:'meals',icon:'fa-solid fa-utensils',label:'AI Meals'},
+  {id:'progress',icon:'fa-solid fa-chart-line',label:'Progress'},
+  {id:'water',icon:'fa-solid fa-droplet',label:'Water Tracker'},
+  {id:'workouts',icon:'fa-solid fa-dumbbell',label:'Workouts'},
+  {id:'chat',icon:'fa-solid fa-comments',label:'AI Coach'},
+  {id:'grocery',icon:'fa-solid fa-cart-shopping',label:'Grocery List'},
+  {id:'settings',icon:'fa-solid fa-gear',label:'Settings'}
+];
+
+// ─── Initialization ───
+function init() {
+  renderFAQ();
+  setupScrollReveal();
+  setupNavScroll();
+  // Restore dark mode
+  if (localStorage.getItem('nf-dark') === 'true') toggleDark();
+  // Check for existing session
+  const saved = localStorage.getItem('nf-user');
+  if (saved) {
+    const data = JSON.parse(saved);
+    S.user = data.user;
+    S.profile = data.profile;
+    S.water = data.water || 0;
+    S.progressData = data.progressData || generateProgressData();
+    S.meals = data.meals || null;
+    enterApp();
+  }
+}
+
+// ─── Dark Mode ───
+function toggleDark() {
+  S.dark = !S.dark;
+  document.documentElement.classList.toggle('dark', S.dark);
+  localStorage.setItem('nf-dark', S.dark);
+  const icon = S.dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  document.getElementById('dark-icon-landing').className = icon + ' text-sm';
+  document.getElementById('dark-icon-app').className = icon + ' text-sm';
+  // Re-render charts if on dashboard or progress
+  if (S.page === 'dashboard') renderDashboard();
+  if (S.page === 'progress') renderProgress();
+}
+
+// ─── Scroll Reveal ───
+function setupScrollReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+// ─── Navbar Scroll ───
+function setupNavScroll() {
+  const nav = document.getElementById('landing-nav');
+  window.addEventListener('scroll', () => {
+    if (S.page !== 'landing') return;
+    nav.style.boxShadow = window.scrollY > 20 ? 'var(--shadow-lg)' : 'none';
+  });
+}
+
+// ─── FAQ Render ───
+function renderFAQ() {
+  document.getElementById('faq-list').innerHTML = FAQS.map((f, i) => `
+    <div class="card overflow-hidden">
+      <button class="w-full flex items-center justify-between p-5 text-left" onclick="toggleFAQ(${i})">
+        <span class="font-semibold text-sm pr-4" style="color:var(--tx)">${f.q}</span>
+        <i class="fa-solid fa-chevron-down text-xs transition-transform" style="color:var(--tx3)" id="faq-icon-${i}"></i>
+      </button>
+      <div class="faq-answer px-5 pb-5" id="faq-a-${i}">
+        <p class="text-sm leading-relaxed" style="color:var(--tx2)">${f.a}</p>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleFAQ(i) {
+  const a = document.getElementById('faq-a-' + i);
+  const icon = document.getElementById('faq-icon-' + i);
+  const isOpen = a.classList.contains('open');
+  document.querySelectorAll('.faq-answer').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('[id^="faq-icon-"]').forEach(el => el.style.transform = '');
+  if (!isOpen) { a.classList.add('open'); icon.style.transform = 'rotate(180deg)'; }
+}
+
+// ─── Pricing Toggle ───
+function togglePricing() {
+  const t = document.getElementById('pricing-toggle');
+  t.classList.toggle('on');
+  const yearly = t.classList.contains('on');
+  document.getElementById('pro-price').textContent = yearly ? '₹2,999' : '₹499';
+  document.getElementById('pro-period').textContent = yearly ? '/year' : '/month';
+  document.getElementById('elite-price').textContent = yearly ? '₹5,999' : '₹999';
+  document.getElementById('elite-period').textContent = yearly ? '/year' : '/month';
+}
+
+// ─── Toast ───
+function toast(msg, icon = 'fa-check-circle', color = 'text-emerald-500') {
+  const t = document.getElementById('toast');
+  t.querySelector('i').className = `fa-solid ${icon} ${color}`;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── Auth ───
+function openAuth(mode) {
+  S.authMode = mode;
+  renderAuth();
+  document.getElementById('auth-modal').classList.add('open');
+}
+function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuth(); });
+
+function renderAuth() {
+  const isLogin = S.authMode === 'login';
+  const isForgot = S.authMode === 'forgot';
+  document.getElementById('auth-content').innerHTML = isForgot ? `
+    <div class="text-center mb-6"><h3 class="font-bold text-xl" style="color:var(--tx)">Reset Password</h3><p class="text-sm mt-1" style="color:var(--tx2)">Enter your email to receive a reset link</p></div>
+    <div class="space-y-4">
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Email</label><input type="email" class="input" placeholder="you@email.com" id="forgot-email"></div>
+      <button class="btn btn-primary w-full justify-center" onclick="handleForgot()">Send Reset Link</button>
+      <button class="btn btn-ghost w-full justify-center" onclick="openAuth('login')"><i class="fa-solid fa-arrow-left"></i> Back to Login</button>
+    </div>
+  ` : `
+    <div class="text-center mb-6"><h3 class="font-bold text-xl" style="color:var(--tx)">${isLogin ? 'Welcome Back' : 'Create Account'}</h3><p class="text-sm mt-1" style="color:var(--tx2)">${isLogin ? 'Log in to continue your journey' : 'Start your transformation today'}</p></div>
+    <div class="space-y-4">
+      ${!isLogin ? '<div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Full Name</label><input type="text" class="input" placeholder="John Doe" id="reg-name"></div>' : ''}
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Email</label><input type="email" class="input" placeholder="you@email.com" id="auth-email"></div>
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Password</label><input type="password" class="input" placeholder="${isLogin ? 'Enter password' : 'Min 8 characters'}" id="auth-pass"></div>
+      ${isLogin ? '<div class="text-right"><button class="text-sm font-medium" style="color:var(--accent)" onclick="openAuth(\'forgot\')">Forgot password?</button></div>' : ''}
+      <button class="btn btn-primary w-full justify-center" onclick="${isLogin ? 'handleLogin()' : 'handleRegister()'}">${isLogin ? 'Log In' : 'Create Account'}</button>
+      <div class="flex items-center gap-3"><div class="flex-1 h-px" style="background:var(--card-b)"></div><span class="text-xs" style="color:var(--tx3)">or</span><div class="flex-1 h-px" style="background:var(--card-b)"></div></div>
+      <button class="btn btn-secondary w-full justify-center" onclick="handleGoogle()"><i class="fa-brands fa-google"></i> Continue with Google</button>
+      <div class="text-center text-sm" style="color:var(--tx2)">${isLogin ? "Don't have an account?" : 'Already have an account?'} <button class="font-semibold" style="color:var(--accent)" onclick="openAuth('${isLogin ? 'register' : 'login'}')">${isLogin ? 'Sign Up' : 'Log In'}</button></div>
+    </div>
+  `;
+}
+
+function handleLogin() {
+  const email = document.getElementById('auth-email').value;
+  const pass = document.getElementById('auth-pass').value;
+  if (!email || !pass) return toast('Please fill all fields', 'fa-exclamation-circle', 'text-red-500');
+  if (!email.includes('@')) return toast('Enter a valid email', 'fa-exclamation-circle', 'text-red-500');
+  // Simulated login
+  S.user = { name: email.split('@')[0], email, avatar: email[0].toUpperCase() };
+  closeAuth();
+  if (localStorage.getItem('nf-profile')) {
+    S.profile = JSON.parse(localStorage.getItem('nf-profile'));
+    S.progressData = generateProgressData();
+    S.water = 0;
+    S.meals = null;
+    enterApp();
+  } else {
+    S.page = 'wizard'; S.wizardStep = 0;
+    showAppShell();
+    renderWizard();
+  }
+}
+
+function handleRegister() {
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('auth-email').value;
+  const pass = document.getElementById('auth-pass').value;
+  if (!name || !email || !pass) return toast('Please fill all fields', 'fa-exclamation-circle', 'text-red-500');
+  if (!email.includes('@')) return toast('Enter a valid email', 'fa-exclamation-circle', 'text-red-500');
+  if (pass.length < 8) return toast('Password must be 8+ characters', 'fa-exclamation-circle', 'text-red-500');
+  S.user = { name, email, avatar: name[0].toUpperCase() };
+  closeAuth();
+  S.page = 'wizard'; S.wizardStep = 0;
+  showAppShell();
+  renderWizard();
+}
+
+function handleForgot() {
+  const email = document.getElementById('forgot-email').value;
+  if (!email || !email.includes('@')) return toast('Enter a valid email', 'fa-exclamation-circle', 'text-red-500');
+  toast('Reset link sent to ' + email);
+  openAuth('login');
+}
+
+function handleGoogle() {
+  S.user = { name: 'Google User', email: 'user@gmail.com', avatar: 'G' };
+  closeAuth();
+  if (localStorage.getItem('nf-profile')) {
+    S.profile = JSON.parse(localStorage.getItem('nf-profile'));
+    S.progressData = generateProgressData();
+    enterApp();
+  } else {
+    S.page = 'wizard'; S.wizardStep = 0;
+    showAppShell();
+    renderWizard();
+  }
+}
+
+function logout() {
+  localStorage.removeItem('nf-user');
+  localStorage.removeItem('nf-profile');
+  S.user = null; S.profile = null; S.meals = null; S.water = 0;
+  S.page = 'landing';
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('landing-page').classList.remove('hidden');
+  toast('Logged out successfully');
+}
+
+// ─── App Shell ───
+function showAppShell() {
+  document.getElementById('landing-page').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  renderSidebar();
+}
+
+function enterApp() {
+  showAppShell();
+  navigate('dashboard');
+}
+
+function renderSidebar() {
+  document.getElementById('sidebar-nav').innerHTML = NAV.map(n =>
+    `<div class="sidebar-link ${S.page===n.id?'active':''}" onclick="navigate('${n.id}')"><i class="${n.icon} w-5 text-center"></i><span>${n.label}</span></div>`
+  ).join('');
+  document.getElementById('sidebar-name').textContent = S.user?.name || 'User';
+  document.getElementById('sidebar-avatar').textContent = S.user?.avatar || 'U';
+}
+
+function openMobileSidebar() { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('mobile-overlay').classList.add('open'); }
+function closeMobileSidebar() { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('mobile-overlay').classList.remove('open'); }
+
+// ─── Navigation ───
+function navigate(page) {
+  S.page = page;
+  closeMobileSidebar();
+  renderSidebar();
+  const titles = {dashboard:'Dashboard',meals:'AI Meal Plan',progress:'Progress Tracking',water:'Water Tracker',workouts:'Workout Planner',chat:'AI Coach',grocery:'Grocery List',settings:'Settings'};
+  document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
+  const mc = document.getElementById('main-content');
+  mc.classList.remove('page-enter');
+  void mc.offsetWidth; // Force reflow
+  mc.classList.add('page-enter');
+  const renderers = {dashboard:renderDashboard,meals:renderMeals,progress:renderProgress,water:renderWater,workouts:renderWorkouts,chat:renderChat,grocery:renderGrocery,settings:renderSettings};
+  (renderers[page] || renderDashboard)();
+}
+
+// ─── Wizard ───
+const WIZARD_STEPS = [
+  {title:'Basic Information',desc:'Tell us about yourself'},
+  {title:'Your Goal',desc:'What do you want to achieve?'},
+  {title:'Activity Level',desc:'How active are you?'},
+  {title:'Diet Preference',desc:'What do you eat?'},
+  {title:'Location',desc:'Where are you based?'},
+  {title:'Budget',desc:'Daily food budget'},
+  {title:'Health & Access',desc:'Final details'}
+];
+
+function renderWizard() {
+  document.getElementById('page-title').textContent = 'Setup Profile';
+  const step = S.wizardStep;
+  const total = WIZARD_STEPS.length;
+  const pct = ((step) / total) * 100;
+  document.getElementById('main-content').innerHTML = `
+    <div class="max-w-xl mx-auto">
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-2"><span class="text-sm font-medium" style="color:var(--tx2)">Step ${step+1} of ${total}</span><span class="text-sm font-medium" style="color:var(--accent)">${Math.round(pct)}%</span></div>
+        <div class="h-2 rounded-full overflow-hidden" style="background:var(--bg3)"><div class="h-full rounded-full transition-all duration-500" style="width:${pct}%;background:var(--accent)"></div></div>
+        <h2 class="font-bold text-2xl mt-4 mb-1" style="color:var(--tx)">${WIZARD_STEPS[step].title}</h2>
+        <p class="text-sm" style="color:var(--tx2)">${WIZARD_STEPS[step].desc}</p>
+      </div>
+      <div class="card p-6">${getWizardContent(step)}</div>
+      <div class="flex items-center justify-between mt-6">
+        <button class="btn btn-secondary" onclick="${step>0?'wizardPrev()':'logout()'}"><i class="fa-solid fa-arrow-left"></i> ${step>0?'Back':'Cancel'}</button>
+        <div class="flex items-center gap-2">${Array.from({length:total},(_, i)=>`<div class="step-dot ${i<step?'done':''} ${i===step?'active':''}"></div>`).join('')}</div>
+        <button class="btn btn-primary" onclick="wizardNext()">${step===total-1?'Finish':'Next'} <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  `;
+}
+
+function getWizardContent(step) {
+  if (step === 0) return `
+    <div class="grid grid-cols-2 gap-4">
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Age</label><input type="number" class="input" id="w-age" placeholder="25" min="10" max="100" value="${S.profile?.age||''}"></div>
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Gender</label><select class="input" id="w-gender"><option value="">Select</option><option ${S.profile?.gender==='male'?'selected':''}>Male</option><option ${S.profile?.gender==='female'?'selected':''}>Female</option><option ${S.profile?.gender==='other'?'selected':''}>Other</option></select></div>
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Height (cm)</label><input type="number" class="input" id="w-height" placeholder="170" min="100" max="250" value="${S.profile?.height||''}"></div>
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Weight (kg)</label><input type="number" class="input" id="w-weight" placeholder="70" min="30" max="300" value="${S.profile?.weight||''}"></div>
+    </div>`;
+  if (step === 1) return `
+    <div class="grid gap-3">
+      ${[{v:'lose',l:'Lose Fat',d:'Calorie deficit to reduce body fat',i:'fa-fire-flame-curved',c:'text-red-500 bg-red-50 dark:bg-red-900/20'},{v:'gain',l:'Gain Muscle',d:'Calorie surplus with high protein',i:'fa-dumbbell',c:'text-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'},{v:'maintain',l:'Maintain',d:'Keep current weight and composition',i:'fa-scale-balanced',c:'text-cyan-500 bg-cyan-50 dark:bg-cyan-900/20'}].map(g=>`
+        <div class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${S.profile?.goal===g.v?'border-emerald-500':'border-transparent'}" style="background:var(--bg3)" onclick="selectGoal('${g.v}')">
+          <div class="w-12 h-12 rounded-xl ${g.c} flex items-center justify-center flex-shrink-0"><i class="fa-solid ${g.i}"></i></div>
+          <div><div class="font-semibold" style="color:var(--tx)">${g.l}</div><div class="text-xs" style="color:var(--tx2)">${g.d}</div></div>
+          <div class="ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${S.profile?.goal===g.v?'border-emerald-500 bg-emerald-500':'border-gray-300 dark:border-gray-600'}">${S.profile?.goal===g.v?'<i class="fa-solid fa-check text-white text-xs"></i>':''}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  if (step === 2) return `
+    <div class="grid gap-3">
+      ${[{v:1.2,l:'Sedentary',d:'Desk job, little to no exercise'},{v:1.375,l:'Lightly Active',d:'Light exercise 1-3 days/week'},{v:1.55,l:'Moderately Active',d:'Moderate exercise 3-5 days/week'},{v:1.725,l:'Very Active',d:'Hard exercise 6-7 days/week'},{v:1.9,l:'Extremely Active',d:'Very hard exercise, physical job'}].map(a=>`
+        <div class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${S.profile?.activity===a.v?'border-emerald-500':'border-transparent'}" style="background:var(--bg3)" onclick="selectActivity(${a.v})">
+          <div><div class="font-semibold" style="color:var(--tx)">${a.l}</div><div class="text-xs" style="color:var(--tx2)">${a.d}</div></div>
+          <div class="ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${S.profile?.activity===a.v?'border-emerald-500 bg-emerald-500':'border-gray-300 dark:border-gray-600'}">${S.profile?.activity===a.v?'<i class="fa-solid fa-check text-white text-xs"></i>':''}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  if (step === 3) return `
+    <div class="grid grid-cols-2 gap-3">
+      ${[{v:'veg',l:'Vegetarian',i:'🌿'},{v:'vegan',l:'Vegan',i:'🌱'},{v:'egg',l:'Eggitarian',i:'🥚'},{v:'nonveg',l:'Non-Veg',i:'🍗'}].map(d=>`
+        <div class="p-5 rounded-xl border-2 cursor-pointer text-center transition-all ${S.profile?.diet===d.v?'border-emerald-500':'border-transparent'}" style="background:var(--bg3)" onclick="selectDiet('${d.v}')">
+          <div class="text-3xl mb-2">${d.i}</div>
+          <div class="font-semibold" style="color:var(--tx)">${d.l}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  if (step === 4) return `
+    <div class="grid grid-cols-2 gap-4">
+      <div class="col-span-2"><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Country</label><select class="input" id="w-country" onchange="updateStates()"><option value="India" selected>India</option><option value="Other">Other</option></select></div>
+      <div class="col-span-2"><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">State</label><select class="input" id="w-state">${['Maharashtra','Delhi','Karnataka','Tamil Nadu','Gujarat','Rajasthan','West Bengal','Uttar Pradesh','Kerala','Telangana','Andhra Pradesh','Punjab','Haryana','Madhya Pradesh','Bihar','Other'].map(s=>`<option ${S.profile?.state===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    </div>`;
+  if (step === 5) return `
+    <div class="grid gap-3">
+      ${[{v:150,l:'₹150/day',d:'Budget friendly — dal, rice, eggs, banana'},{v:250,l:'₹250/day',d:'Moderate — adds paneer, chicken occasionally'},{v:400,l:'₹400/day',d:'Good — balanced with variety of proteins'},{v:700,l:'₹700/day',d:'Premium — fish, paneer, whey, nuts daily'}].map(b=>`
+        <div class="flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${S.profile?.budget===b.v?'border-emerald-500':'border-transparent'}" style="background:var(--bg3)" onclick="selectBudget(${b.v})">
+          <div class="font-bold text-lg" style="color:var(--accent)">${b.l}</div>
+          <div class="text-xs" style="color:var(--tx2)">${b.d}</div>
+          <div class="ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${S.profile?.budget===b.v?'border-emerald-500 bg-emerald-500':'border-gray-300 dark:border-gray-600'}">${S.profile?.budget===b.v?'<i class="fa-solid fa-check text-white text-xs"></i>':''}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  if (step === 6) return `
+    <div class="space-y-4">
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Medical Conditions</label><input type="text" class="input" id="w-medical" placeholder="e.g., Diabetes, PCOD, Thyroid (or None)" value="${S.profile?.medical||''}"></div>
+      <div><label class="text-sm font-medium mb-1 block" style="color:var(--tx2)">Food Allergies</label><input type="text" class="input" id="w-allergies" placeholder="e.g., Lactose, Gluten, Nuts (or None)" value="${S.profile?.allergies||''}"></div>
+      <div><label class="text-sm font-medium mb-2 block" style="color:var(--tx2)">Workout Access</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-4 rounded-xl border-2 cursor-pointer text-center transition-all ${S.profile?.gym==='gym'?'border-emerald-500':'border-transparent'}" style="background:var(--bg3)" onclick="selectGym('gym')"><i class="fa-solid fa-dumbbell text-xl mb-2" style="color:var(--accent)"></i><div class="font-semibold text-sm" style="color:var(--tx)">Gym Access</div></div>
+          <div class="p-4 rounded-xl border-2 cursor-pointer text-center transition-all ${S.profile?.gym==='home'?'border-emerald-500':'border-transparent'}" style="background:var(--bg3)" onclick="selectGym('home')"><i class="fa-solid fa-house text-xl mb-2" style="color:var(--hi)"></i><div class="font-semibold text-sm" style="color:var(--tx)">Home Workout</div></div>
+        </div>
+      </div>
+    </div>`;
+  return '';
+}
+
+// Wizard helpers
+function selectGoal(v) { if(!S.profile) S.profile={}; S.profile.goal=v; renderWizard(); }
+function selectActivity(v) { if(!S.profile) S.profile={}; S.profile.activity=v; renderWizard(); }
+function selectDiet(v) { if(!S.profile) S.profile={}; S.profile.diet=v; renderWizard(); }
+function selectBudget(v) { if(!S.profile) S.profile={}; S.profile.budget=v; renderWizard(); }
+function selectGym(v) { if(!S.profile) S.profile={}; S.profile.gym=v; renderWizard(); }
+function updateStates() {}
+
+function wizardNext() {
+  const step = S.wizardStep;
+  if (step === 0) {
+    const age = parseInt(document.getElementById('w-age')?.value);
+    const gender = document.getElementById('w-gender')?.value;
+    const height = parseInt(document.getElementById('w-height')?.value);
+    const weight = parseInt(document.getElementById('w-weight')?.value);
+    if (!age || !gender || !height || !weight) return toast('Please fill all fields', 'fa-exclamation-circle', 'text-red-500');
+    if (!S.profile) S.profile = {};
+    Object.assign(S.profile, {age, gender, height, weight});
+  }
+  if (step === 1 && !S.profile?.goal) return toast('Please select a goal', 'fa-exclamation-circle', 'text-red-500');
+  if (step === 2 && !S.profile?.activity) return toast('Please select activity level', 'fa-exclamation-circle', 'text-red-500');
+  if (step === 3 && !S.profile?.diet) return toast('Please select diet preference', 'fa-exclamation-circle', 'text-red-500');
+  if (step === 4) { S.profile.country = 'India'; S.profile.state = document.getElementById('w-state')?.value || 'Maharashtra'; }
+  if (step === 5 && !S.profile?.budget) return toast('Please select a budget', 'fa-exclamation-circle', 'text-red-500');
+  if (step === 6) {
+    S.profile.medical = document.getElementById('w-medical')?.value || 'None';
+    S.profile.allergies = document.getElementById('w-allergies')?.value || 'None';
+    if (!S.profile.gym) S.profile.gym = 'home';
+    // Calculate nutrition
+    calculateNutrition();
+    // Save
+    localStorage.setItem('nf-profile', JSON.stringify(S.profile));
+    localStorage.setItem('nf-user', JSON.stringify({user:S.user, profile:S.profile}));
+    toast('Profile created successfully!');
+    navigate('dashboard');
+    return;
+  }
+  S.wizardStep++;
+  renderWizard();
+}
+function wizardPrev() { if (S.wizardStep > 0) { S.wizardStep--; renderWizard(); } }
+
+// ─── Nutrition Calculation ───
+function calculateNutrition() {
+  const p = S.profile;
+  // BMI
+  const hm = p.height / 100;
+  p.bmi = (p.weight / (hm * hm)).toFixed(1);
+  // BMR (Mifflin-St Jeor)
+  if (p.gender === 'male') p.bmr = Math.round(10 * p.weight + 6.25 * p.height - 5 * p.age + 5);
+  else p.bmr = Math.round(10 * p.weight + 6.25 * p.height - 5 * p.age - 161);
+  // TDEE
+  p.tdee = Math.round(p.bmr * p.activity);
+  // Adjust for goal
+  if (p.goal === 'lose') p.calories = p.tdee - 400;
+  else if (p.goal === 'gain') p.calories = p.tdee + 300;
+  else p.calories = p.tdee;
+  p.calories = Math.max(1200, p.calories);
+  // Macros
+  p.protein = Math.round(p.weight * (p.goal === 'gain' ? 2.2 : 2.0));
+  p.fat = Math.round(p.calories * 0.25 / 9);
+  p.carbs = Math.round((p.calories - p.protein * 4 - p.fat * 9) / 4);
+  p.waterGoal = Math.round(p.weight * 35);
+  S.waterGoal = p.waterGoal;
+  // Target weight
+  if (p.goal === 'lose') p.targetWeight = Math.round(p.weight * 0.85 * 10) / 10;
+  else if (p.goal === 'gain') p.targetWeight = Math.round(p.weight * 1.1 * 10) / 10;
+  else p.targetWeight = p.weight;
+  // Body fat estimate (US Navy method approximation)
+  p.bodyFat = p.gender === 'male' ? (1.20 * p.bmi + 0.23 * p.age - 16.2).toFixed(1) : (1.20 * p.bmi + 0.23 * p.age - 5.4).toFixed(1);
+}
+
+function generateProgressData() {
+  const p = S.profile;
+  if (!p) return { weights: [], calories: [], protein: [] };
+  const w = []; const c = []; const pr = [];
+  const baseW = p.weight;
+  const baseC = p.calories;
+  const baseP = p.protein;
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const drift = p.goal === 'lose' ? -0.05 : p.goal === 'gain' ? 0.04 : 0;
+    w.push({ date: d.toLocaleDateString('en-IN', {day:'numeric',month:'short'}), value: Math.round((baseW + drift * (30 - i) + (Math.random() - 0.5) * 0.6) * 10) / 10 });
+    c.push({ date: d.toLocaleDateString('en-IN', {day:'numeric',month:'short'}), value: Math.round(baseC + (Math.random() - 0.5) * 300) });
+    pr.push({ date: d.toLocaleDateString('en-IN', {day:'numeric',month:'short'}), value: Math.round(baseP + (Math.random() - 0.5) * 20) });
+  }
+  return { weights: w, calories: c, protein: pr };
+}
+
+// ─── Circular Progress SVG ───
+function circProgress(pct, size = 64, color = 'var(--accent)', stroke = 6) {
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const offset = circ * (1 - Math.min(1, Math.max(0, pct)));
+  return `<svg width="${size}" height="${size}" class="circle-progress"><circle class="circle-bg" cx="${size/2}" cy="${size/2}" r="${r}"/><circle class="circle-fill" cx="${size/2}" cy="${size/2}" r="${r}" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/></svg>`;
+}
+
+// ─── Dashboard ───
+function renderDashboard() {
+  const p = S.profile;
+  if (!p) return navigate('wizard');
+  const todayCals = Math.round(p.calories * 0.72);
+  const todayProt = Math.round(p.protein * 0.78);
+  const todayCarbs = Math.round(p.carbs * 0.65);
+  const todayFat = Math.round(p.fat * 0.7);
+  const waterPct = S.water / S.waterGoal;
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="mb-6"><h3 class="text-2xl font-bold" style="color:var(--tx)">Good ${new Date().getHours()<12?'Morning':new Date().getHours()<17?'Afternoon':'Evening'}, ${S.user.name.split(' ')[0]}</h3><p class="text-sm mt-1" style="color:var(--tx2)">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+
+    <!-- Top Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+      <div class="card p-4 flex items-center gap-3"><div class="relative">${circProgress(todayCals/p.calories, 56, '#f97316')}<span class="absolute inset-0 flex items-center justify-center text-xs font-bold" style="color:var(--tx)">${Math.round(todayCals/p.calories*100)}%</span></div><div><div class="text-xs" style="color:var(--tx3)">Calories</div><div class="font-bold" style="color:var(--tx)">${todayCals}<span class="text-xs font-normal" style="color:var(--tx3)">/${p.calories}</span></div></div></div>
+      <div class="card p-4 flex items-center gap-3"><div class="relative">${circProgress(todayProt/p.protein, 56, '#059669')}<span class="absolute inset-0 flex items-center justify-center text-xs font-bold" style="color:var(--tx)">${Math.round(todayProt/p.protein*100)}%</span></div><div><div class="text-xs" style="color:var(--tx3)">Protein</div><div class="font-bold" style="color:var(--tx)">${todayProt}g<span class="text-xs font-normal" style="color:var(--tx3)">/${p.protein}g</span></div></div></div>
+      <div class="card p-4 flex items-center gap-3"><div class="relative">${circProgress(todayCarbs/p.carbs, 56, '#06b6d4')}<span class="absolute inset-0 flex items-center justify-center text-xs font-bold" style="color:var(--tx)">${Math.round(todayCarbs/p.carbs*100)}%</span></div><div><div class="text-xs" style="color:var(--tx3)">Carbs</div><div class="font-bold" style="color:var(--tx)">${todayCarbs}g<span class="text-xs font-normal" style="color:var(--tx3)">/${p.carbs}g</span></div></div></div>
+      <div class="card p-4 flex items-center gap-3"><div class="relative">${circProgress(todayFat/p.fat, 56, '#eab308')}<span class="absolute inset-0 flex items-center justify-center text-xs font-bold" style="color:var(--tx)">${Math.round(todayFat/p.fat*100)}%</span></div><div><div class="text-xs" style="color:var(--tx3)">Fat</div><div class="font-bold" style="color:var(--tx)">${todayFat}g<span class="text-xs font-normal" style="color:var(--tx3)">/${p.fat}g</span></div></div></div>
+      <div class="card p-4 flex items-center gap-3 col-span-2 sm:col-span-1"><div class="relative">${circProgress(waterPct, 56, '#0891b2')}<span class="absolute inset-0 flex items-center justify-center text-xs font-bold" style="color:var(--tx)">${Math.round(waterPct*100)}%</span></div><div><div class="text-xs" style="color:var(--tx3)">Water</div><div class="font-bold" style="color:var(--tx)">${(S.water/1000).toFixed(1)}L<span class="text-xs font-normal" style="color:var(--tx3)">/${(S.waterGoal/1000).toFixed(1)}L</span></div></div></div>
+    </div>
+
+    <!-- Body Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">Current Weight</div><div class="text-xl font-bold" style="color:var(--tx)">${p.weight} kg</div></div>
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">Target Weight</div><div class="text-xl font-bold" style="color:var(--accent)">${p.targetWeight} kg</div></div>
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">BMI</div><div class="text-xl font-bold" style="color:var(--tx)">${p.bmi} <span class="text-xs font-normal" style="color:${parseFloat(p.bmi)>25?'#ef4444':parseFloat(p.bmi)<18.5?'#f97316':'var(--accent)'}">${parseFloat(p.bmi)>25?'Overweight':parseFloat(p.bmi)<18.5?'Underweight':'Normal'}</span></div></div>
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">Body Fat Est.</div><div class="text-xl font-bold" style="color:var(--tx)">${p.bodyFat}%</div></div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid lg:grid-cols-2 gap-6 mb-6">
+      <div class="card p-5"><h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">Weight Trend (30 Days)</h4><div style="height:200px"><canvas id="dash-weight-chart"></canvas></div></div>
+      <div class="card p-5"><h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">Calorie Intake (7 Days)</h4><div style="height:200px"><canvas id="dash-cal-chart"></canvas></div></div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4"><h4 class="font-semibold text-sm" style="color:var(--tx)">Today's Meals</h4><button class="btn btn-sm btn-outline" onclick="navigate('meals')">View Full Plan</button></div>
+        <div class="space-y-2">${getTodayMealsSummary()}</div>
+      </div>
+      <div class="space-y-4">
+        <div class="card p-5"><div class="flex items-center gap-3 mb-3"><div class="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center"><i class="fa-solid fa-dumbbell text-orange-500"></i></div><div><div class="font-semibold text-sm" style="color:var(--tx)">Workout Reminder</div><div class="text-xs" style="color:var(--tx2)">Push Day — Chest, Shoulders, Triceps</div></div></div><button class="btn btn-sm btn-secondary w-full justify-center" onclick="navigate('workouts')">View Workout</button></div>
+        <div class="card p-5"><div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center"><i class="fa-solid fa-lightbulb text-emerald-500"></i></div><div class="font-semibold text-sm" style="color:var(--tx)">AI Tip</div></div><p class="text-sm" style="color:var(--tx2)">You're ${p.protein - todayProt}g short on protein. Consider adding a post-workout shake or extra eggs at dinner.</p></div>
+      </div>
+    </div>
+  `;
+  renderDashCharts();
+}
+
+function getTodayMealsSummary() {
+  const meals = S.meals || generateMeals();
+  const types = ['breakfast','lunch','dinner','snacks'];
+  const labels = {breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snacks:'Snacks'};
+  const icons = {breakfast:'fa-sun',lunch:'fa-cloud-sun',dinner:'fa-moon',snacks:'fa-cookie-bite'};
+  const colors = {breakfast:'text-amber-500',lunch:'text-orange-500',dinner:'text-indigo-500',snacks:'text-pink-500'};
+  return types.map(t => {
+    const m = meals[t];
+    const totalC = m.items.reduce((s,i)=>s+i.cal*i.qty,0);
+    const totalP = m.items.reduce((s,i)=>s+i.p*i.qty,0);
+    return `<div class="flex items-center gap-3 p-3 rounded-xl" style="background:var(--bg3)">
+      <i class="fa-solid ${icons[t]} ${colors[t]}"></i>
+      <div class="flex-1"><div class="font-medium text-sm" style="color:var(--tx)">${labels[t]}</div><div class="text-xs" style="color:var(--tx3)">${m.items.map(i=>i.name).join(', ')}</div></div>
+      <div class="text-right"><div class="text-sm font-bold" style="color:var(--tx)">${totalC} kcal</div><div class="text-xs" style="color:var(--accent)">${totalP}g protein</div></div>
+    </div>`;
+  }).join('');
+}
+
+let dashWeightChart = null, dashCalChart = null;
+function renderDashCharts() {
+  const pd = S.progressData;
+  const isDark = S.dark;
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  const txColor = isDark ? '#94a3b8' : '#64748b';
+
+  if (dashWeightChart) dashWeightChart.destroy();
+  const wc = document.getElementById('dash-weight-chart');
+  if (wc) {
+    const ctx = wc.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 200);
+    grad.addColorStop(0, 'rgba(5,150,105,0.2)'); grad.addColorStop(1, 'rgba(5,150,105,0)');
+    dashWeightChart = new Chart(ctx, { type:'line', data:{ labels:pd.weights.map(w=>w.date), datasets:[{data:pd.weights.map(w=>w.value),borderColor:'#059669',backgroundColor:grad,fill:true,tension:0.4,pointRadius:0,pointHoverRadius:4,borderWidth:2}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:true,ticks:{color:txColor,maxTicksLimit:6,font:{size:10}},grid:{display:false}},y:{display:true,ticks:{color:txColor,font:{size:10}},grid:{color:gridColor}}}}});
+  }
+
+  if (dashCalChart) dashCalChart.destroy();
+  const cc = document.getElementById('dash-cal-chart');
+  if (cc) {
+    const last7 = pd.calories.slice(-7);
+    dashCalChart = new Chart(cc.getContext('2d'), { type:'bar', data:{ labels:last7.map(c=>c.date), datasets:[{data:last7.map(c=>c.value),backgroundColor:last7.map(c=>c.value>S.profile.calories?'rgba(239,68,68,0.6)':'rgba(5,150,105,0.6)'),borderRadius:6,borderSkipped:false}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:txColor,font:{size:10}},grid:{display:false}},y:{ticks:{color:txColor,font:{size:10}},grid:{color:gridColor}}}}});
+  }
+}
+
+// ─── Meal Generator ───
+function generateMeals() {
+  const p = S.profile;
+  const isVeg = p.diet === 'veg' || p.diet === 'vegan';
+  const isVegan = p.diet === 'vegan';
+  const budget = S.budget || p.budget || 400;
+  const totalCal = p.calories;
+  const totalP = p.protein;
+
+  // Distribute calories: breakfast 25%, lunch 30%, dinner 30%, snacks 10%, pre-workout 2.5%, post-workout 2.5%
+  const dist = { breakfast:0.25, lunch:0.30, dinner:0.30, snacks:0.10, preworkout:0.025, postworkout:0.025 };
+  const meals = {};
+
+  const vegProteins = [4,9,13,20,21,22,23,31,33,35,42]; // paneer,curd,oats,soy,tofu,whey,moong,greek,chana,besan
+  const nonVegProteins = [5,6,7,8,36,37,41,45]; // egg,egg white,chicken,fish,mutton,prawns,boiled eggs,egg bhurji
+  const carbSources = [1,2,13,14,15,16,17,32,39,43,46]; // chapati,rice,oats,poha,upma,idli,dosa,paratha,khichdi,daliya,masala oats
+  const fatSources = [10,12,25,50]; // milk,peanut butter,almonds,ghee
+  const vegCurries = [3,18,19,27,29,30,40]; // dal,rajma,chole,palak paneer,dal makhani,sambhar,mixed veg
+  const nonVegCurries = [28,45]; // chicken curry, egg bhurji
+
+  for (const [type, pct] of Object.entries(dist)) {
+    const targetCal = Math.round(totalCal * pct);
+    const targetP = Math.round(totalP * pct);
+    const items = [];
+
+    if (type === 'breakfast') {
+      if (isVeg) {
+        items.push(pickFood([13,14,15,16,17,42,43,46], 1)); // carb base
+        items.push(pickFood(isVegan ? [20,35] : [4,9,21,33], 1)); // protein
+      } else {
+        items.push(pickFood([13,14,15,16,17,42,43,46], 1));
+        items.push(pickFood([5,41,45], 1));
+      }
+      items.push(pickFood([11,24,49], 1)); // fruit
+    } else if (type === 'lunch') {
+      items.push(pickFood(carbSources, 2)); // 2 roti or 1 rice
+      items.push(pickFood(isVeg ? vegCurries : [...vegCurries, ...nonVegCurries], 1));
+      items.push(pickFood(isVeg ? vegProteins : nonVegProteins, 1));
+      items.push(pickFood([40], 1)); // sabzi
+    } else if (type === 'dinner') {
+      items.push(pickFood(carbSources, 2));
+      items.push(pickFood(isVeg ? vegCurries : [...vegCurries, ...nonVegCurries], 1));
+      items.push(pickFood(isVeg ? vegProteins : nonVegProteins, 1));
+    } else if (type === 'snacks') {
+      items.push(pickFood(isVeg ? [11,24,25,49,12] : [11,24,25,49,5], 1));
+      if (targetP > 15) items.push(pickFood(isVeg ? [33,20] : [6,5], 1));
+    } else if (type === 'preworkout') {
+      items.push(pickFood([11,26,49], 1));
+      items.push(pickFood([47,48], 1));
+    } else if (type === 'postworkout') {
+      items.push(pickFood(isVegan ? [20,21] : isVeg ? [9,33,23] : [6,23], 1));
+    }
+
+    // Adjust quantities to better hit targets
+    const totalItemCal = items.reduce((s,i) => s + i.cal * i.qty, 0);
+    const scaleFactor = Math.max(0.5, Math.min(2, targetCal / Math.max(1, totalItemCal)));
+    items.forEach(i => i.qty = Math.max(1, Math.round(i.qty * scaleFactor)));
+
+    meals[type] = { items, totalCal: items.reduce((s,i)=>s+i.cal*i.qty,0), totalP: items.reduce((s,i)=>s+i.p*i.qty,0), totalC: items.reduce((s,i)=>s+i.c*i.qty,0), totalF: items.reduce((s,i)=>s+i.f*i.qty,0), cost: items.reduce((s,i)=>s+i.cost*i.qty,0) };
+  }
+
+  S.meals = meals;
+  return meals;
+}
+
+function pickFood(ids, qty) {
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  const food = FOODS.find(f => f.id === id);
+  return { ...food, qty };
+}
+
+function findReplacement(item) {
+  const p = S.profile;
+  const isVeg = p.diet === 'veg' || p.diet === 'vegan';
+  // Find foods with similar protein content (±50%) and same veg/non-veg status
+  const minP = item.p * 0.5;
+  const maxP = item.p * 1.5;
+  let candidates = FOODS.filter(f =>
+    f.id !== item.id &&
+    f.p >= minP && f.p <= maxP &&
+    (isVeg ? f.veg : true)
+  );
+  // Remove exact same food
+  candidates = candidates.filter(f => f.name !== item.name);
+  if (candidates.length === 0) candidates = FOODS.filter(f => f.id !== item.id && (isVeg ? f.veg : true));
+  return candidates.sort((a,b) => Math.abs(a.p - item.p) - Math.abs(b.p - item.p)).slice(0, 3);
+}
+
+// ─── Meals Page ───
+function renderMeals() {
+  const p = S.profile;
+  if (!p) return navigate('wizard');
+  if (!S.meals) generateMeals();
+
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const types = ['breakfast','lunch','dinner','snacks','preworkout','postworkout'];
+  const labels = {breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snacks:'Snacks',preworkout:'Pre-Workout',postworkout:'Post-Workout'};
+  const icons = {breakfast:'fa-sun',lunch:'fa-cloud-sun',dinner:'fa-moon',snacks:'fa-cookie-bite',preworkout:'fa-bolt',postworkout:'fa-fire'};
+  const colors = {breakfast:'text-amber-500 bg-amber-50 dark:bg-amber-900/20',lunch:'text-orange-500 bg-orange-50 dark:bg-orange-900/20',dinner:'text-indigo-500 bg-indigo-50 dark:bg-indigo-900/20',snacks:'text-pink-500 bg-pink-50 dark:bg-pink-900/20',preworkout:'text-cyan-500 bg-cyan-50 dark:bg-cyan-900/20',postworkout:'text-red-500 bg-red-50 dark:bg-red-900/20'};
+
+  const totalDayCal = Object.values(S.meals).reduce((s,m)=>s+m.totalCal,0);
+  const totalDayCost = Object.values(S.meals).reduce((s,m)=>s+m.cost,0);
+  const totalDayP = Object.values(S.meals).reduce((s,m)=>s+m.totalP,0);
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <div class="flex items-center gap-2 mb-1">${days.map((d,i)=>`<button class="btn btn-sm ${i===S.selectedDay?'btn-primary':'btn-ghost'}" onclick="selectDay(${i})">${d}</button>`).join('')}</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2"><span class="text-xs font-medium" style="color:var(--tx2)">Budget:</span>
+          <select class="input" style="width:auto;padding:6px 12px;font-size:.8rem" onchange="changeBudget(this.value)">
+            ${[150,250,400,700].map(b=>`<option value="${b}" ${b===(S.budget||p.budget)?'selected':''}>₹${b}/day</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="regenerateMeals()"><i class="fa-solid fa-rotate"></i> Regenerate</button>
+      </div>
+    </div>
+
+    <!-- Day Summary -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+      <div class="card p-3 text-center"><div class="text-xs" style="color:var(--tx3)">Total Calories</div><div class="font-bold text-lg" style="color:${totalDayCal>p.calories*1.1?'#ef4444':totalDayCal>p.calories*0.9?'var(--accent)':'#f97316'}">${totalDayCal}</div><div class="text-xs" style="color:var(--tx3)">of ${p.calories} goal</div></div>
+      <div class="card p-3 text-center"><div class="text-xs" style="color:var(--tx3)">Protein</div><div class="font-bold text-lg" style="color:var(--accent)">${totalDayP}g</div><div class="text-xs" style="color:var(--tx3)">of ${p.protein}g goal</div></div>
+      <div class="card p-3 text-center"><div class="text-xs" style="color:var(--tx3)">Carbs</div><div class="font-bold text-lg" style="color:var(--tx)">${Object.values(S.meals).reduce((s,m)=>s+m.totalC,0)}g</div><div class="text-xs" style="color:var(--tx3)">of ${p.carbs}g goal</div></div>
+      <div class="card p-3 text-center"><div class="text-xs" style="color:var(--tx3)">Est. Cost</div><div class="font-bold text-lg" style="color:${totalDayCost>p.budget?'#ef4444':'var(--accent)'}">₹${totalDayCost}</div><div class="text-xs" style="color:var(--tx3)">of ₹${p.budget} budget</div></div>
+    </div>
+
+    <!-- Meal Sections -->
+    <div class="space-y-4">
+      ${types.map(t => {
+        const m = S.meals[t];
+        if (!m || m.items.length === 0) return '';
+        return `<div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg ${colors[t]} flex items-center justify-center"><i class="fa-solid ${icons[t]} text-sm"></i></div><div><div class="font-semibold" style="color:var(--tx)">${labels[t]}</div><div class="text-xs" style="color:var(--tx3)">${m.totalCal} kcal · ${m.totalP}g protein · ${m.totalC}g carbs · ${m.totalF}g fat</div></div></div>
+            <div class="text-sm font-bold" style="color:var(--hi)">₹${m.cost}</div>
+          </div>
+          <div class="space-y-2" id="meal-${t}">
+            ${m.items.map((item, ii) => `
+              <div class="flex items-center gap-3 p-3 rounded-xl transition-all" style="background:var(--bg3)" id="food-${t}-${ii}">
+                <span class="text-lg">${item.icon}</span>
+                <div class="flex-1"><div class="font-medium text-sm" style="color:var(--tx)">${item.name} <span class="text-xs font-normal" style="color:var(--tx3)">×${item.qty} (${item.serving})</span></div><div class="text-xs" style="color:var(--tx3)">${Math.round(item.cal*item.qty)} kcal · ${Math.round(item.p*item.qty)}g P · ${Math.round(item.c*item.qty)}g C · ${Math.round(item.f*item.qty)}g F</div></div>
+                <button class="btn btn-sm btn-ghost text-xs" onclick="replaceFood('${t}',${ii})" title="Replace this food"><i class="fa-solid fa-exchange-alt"></i> Replace</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap gap-3 mt-6">
+      <button class="btn btn-primary" onclick="navigate('grocery')"><i class="fa-solid fa-cart-shopping"></i> Generate Grocery List</button>
+      <button class="btn btn-secondary" onclick="toast('Meal plan saved!')"><i class="fa-solid fa-bookmark"></i> Save Plan</button>
+    </div>
+  `;
+}
+
+function selectDay(i) { S.selectedDay = i; S.meals = null; renderMeals(); }
+function changeBudget(v) { S.budget = parseInt(v); S.profile.budget = parseInt(v); S.meals = null; renderMeals(); }
+function regenerateMeals() { S.meals = null; generateMeals(); renderMeals(); toast('New meal plan generated!'); }
+
+function replaceFood(type, index) {
+  const item = S.meals[type].items[index];
+  const replacements = findReplacement(item);
+  const container = document.getElementById(`food-${type}-${index}`);
+
+  // Show replacement options
+  container.innerHTML = `
+    <div class="flex-1">
+      <div class="text-xs font-medium mb-2" style="color:var(--accent)"><i class="fa-solid fa-sparkles"></i> Choose a replacement for ${item.name}:</div>
+      <div class="flex flex-wrap gap-2">
+        ${replacements.map(r => `
+          <button class="btn btn-sm btn-outline" onclick="doReplace('${type}',${index},${r.id})">${r.icon} ${r.name} <span class="text-xs opacity-60">(${r.p}g P)</span></button>
+        `).join('')}
+      </div>
+    </div>
+    <button class="btn btn-sm btn-ghost text-xs" onclick="renderMeals()"><i class="fa-solid fa-xmark"></i></button>
+  `;
+}
+
+function doReplace(type, index, newId) {
+  const newFood = FOODS.find(f => f.id === newId);
+  const oldItem = S.meals[type].items[index];
+  S.meals[type].items[index] = { ...newFood, qty: oldItem.qty };
+  // Recalculate totals
+  const m = S.meals[type];
+  m.totalCal = m.items.reduce((s,i)=>s+i.cal*i.qty,0);
+  m.totalP = m.items.reduce((s,i)=>s+i.p*i.qty,0);
+  m.totalC = m.items.reduce((s,i)=>s+i.c*i.qty,0);
+  m.totalF = m.items.reduce((s,i)=>s+i.f*i.qty,0);
+  m.cost = m.items.reduce((s,i)=>s+i.cost*i.qty,0);
+  renderMeals();
+  toast(`Replaced with ${newFood.name}`);
+}
+
+// ─── Progress Page ───
+function renderProgress() {
+  const p = S.profile;
+  if (!p) return navigate('wizard');
+  const pd = S.progressData;
+  const isDark = S.dark;
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  const txColor = isDark ? '#94a3b8' : '#64748b';
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="grid sm:grid-cols-3 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">Starting Weight</div><div class="text-xl font-bold" style="color:var(--tx)">${pd.weights[0]?.value || p.weight} kg</div></div>
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">Current Weight</div><div class="text-xl font-bold" style="color:var(--accent)">${pd.weights[pd.weights.length-1]?.value || p.weight} kg</div></div>
+      <div class="card p-4"><div class="text-xs mb-1" style="color:var(--tx3)">Change</div><div class="text-xl font-bold" style="color:${(pd.weights[pd.weights.length-1]?.value||p.weight) < p.weight ? 'var(--accent)' : '#f97316'}">${((pd.weights[pd.weights.length-1]?.value||p.weight) - p.weight).toFixed(1)} kg</div></div>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-6">
+      <div class="card p-5"><h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">Weight Trend</h4><div style="height:220px"><canvas id="prog-weight"></canvas></div></div>
+      <div class="card p-5"><h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">Calorie Intake</h4><div style="height:220px"><canvas id="prog-cal"></canvas></div></div>
+    </div>
+    <div class="card p-5 mb-6"><h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">Protein Intake</h4><div style="height:220px"><canvas id="prog-protein"></canvas></div></div>
+
+    <!-- Log Weight -->
+    <div class="card p-5">
+      <h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">Log Today's Weight</h4>
+      <div class="flex items-center gap-3">
+        <input type="number" class="input" style="max-width:160px" placeholder="${p.weight}" id="log-weight" step="0.1">
+        <button class="btn btn-primary btn-sm" onclick="logWeight()"><i class="fa-solid fa-plus"></i> Log</button>
+      </div>
+    </div>
+  `;
+
+  // Charts
+  setTimeout(() => {
+    // Weight
+    const wCtx = document.getElementById('prog-weight')?.getContext('2d');
+    if (wCtx) {
+      const g = wCtx.createLinearGradient(0,0,0,220);
+      g.addColorStop(0,'rgba(5,150,105,0.15)');g.addColorStop(1,'rgba(5,150,105,0)');
+      new Chart(wCtx,{type:'line',data:{labels:pd.weights.map(w=>w.date),datasets:[{data:pd.weights.map(w=>w.value),borderColor:'#059669',backgroundColor:g,fill:true,tension:0.4,pointRadius:2,pointHoverRadius:5,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:txColor,maxTicksLimit:8,font:{size:10}},grid:{display:false}},y:{ticks:{color:txColor,font:{size:10}},grid:{color:gridColor}}}}});
+    }
+    // Calories
+    const cCtx = document.getElementById('prog-cal')?.getContext('2d');
+    if (cCtx) {
+      new Chart(cCtx,{type:'bar',data:{labels:pd.calories.map(c=>c.date),datasets:[{data:pd.calories.map(c=>c.value),backgroundColor:pd.calories.map(c=>c.value>p.calories?'rgba(239,68,68,0.5)':'rgba(5,150,105,0.5)'),borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:txColor,maxTicksLimit:8,font:{size:10}},grid:{display:false}},y:{ticks:{color:txColor,font:{size:10}},grid:{color:gridColor}}}}});
+    }
+    // Protein
+    const pCtx = document.getElementById('prog-protein')?.getContext('2d');
+    if (pCtx) {
+      const g2 = pCtx.createLinearGradient(0,0,0,220);
+      g2.addColorStop(0,'rgba(249,115,22,0.15)');g2.addColorStop(1,'rgba(249,115,22,0)');
+      new Chart(pCtx,{type:'line',data:{labels:pd.protein.map(p=>p.date),datasets:[{data:pd.protein.map(p=>p.value),borderColor:'#f97316',backgroundColor:g2,fill:true,tension:0.4,pointRadius:2,pointHoverRadius:5,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:txColor,maxTicksLimit:10,font:{size:10}},grid:{display:false}},y:{ticks:{color:txColor,font:{size:10}},grid:{color:gridColor}}}}});
+    }
+  }, 100);
+}
+
+function logWeight() {
+  const v = parseFloat(document.getElementById('log-weight')?.value);
+  if (!v || v < 20 || v > 300) return toast('Enter a valid weight', 'fa-exclamation-circle', 'text-red-500');
+  const d = new Date().toLocaleDateString('en-IN', {day:'numeric',month:'short'});
+  S.progressData.weights.push({date:d, value:v});
+  if (S.progressData.weights.length > 30) S.progressData.weights.shift();
+  saveState();
+  renderProgress();
+  toast('Weight logged: ' + v + ' kg');
+}
+
+// ─── Water Tracker ───
+function renderWater() {
+  const pct = Math.min(1, S.water / S.waterGoal);
+  document.getElementById('main-content').innerHTML = `
+    <div class="max-w-md mx-auto text-center">
+      <div class="card p-8 mb-6">
+        <div class="bottle-neck"></div>
+        <div class="bottle">
+          <div class="bottle-water" style="height:${pct*100}%"></div>
+        </div>
+        <div class="mt-6 mb-2">
+          <span class="text-4xl font-900" style="color:var(--tx)">${(S.water/1000).toFixed(1)}L</span>
+          <span class="text-lg" style="color:var(--tx3)"> / ${(S.waterGoal/1000).toFixed(1)}L</span>
+        </div>
+        <div class="h-3 rounded-full overflow-hidden mt-3 mb-6" style="background:var(--bg3)">
+          <div class="h-full rounded-full transition-all duration-500" style="width:${pct*100}%;background:linear-gradient(90deg,#06b6d4,#0891b2)"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <button class="btn btn-secondary" onclick="addWater(250)"><i class="fa-solid fa-plus"></i> 250ml</button>
+          <button class="btn btn-secondary" onclick="addWater(500)"><i class="fa-solid fa-plus"></i> 500ml</button>
+          <button class="btn btn-secondary" onclick="addWater(1000)"><i class="fa-solid fa-plus"></i> 1L</button>
+        </div>
+        <div class="flex items-center gap-2 mt-2">
+          <input type="number" class="input" placeholder="Custom ml" id="custom-water" style="font-size:.85rem">
+          <button class="btn btn-primary btn-sm" onclick="addWater(parseInt(document.getElementById('custom-water').value)||0)">Add</button>
+        </div>
+      </div>
+      <div class="card p-5">
+        <h4 class="font-semibold text-sm mb-3" style="color:var(--tx)">Today's Log</h4>
+        <div class="space-y-2 text-sm" style="color:var(--tx2)" id="water-log">
+          ${S.waterLog ? S.waterLog.map(l=>`<div class="flex justify-between"><span>${l.time}</span><span>+${l.amount}ml</span></div>`).join('') : '<div class="text-center" style="color:var(--tx3)">No entries yet today</div>'}
+        </div>
+        ${S.water >= S.waterGoal ? '<div class="mt-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-sm font-medium"><i class="fa-solid fa-check-circle"></i> You\'ve hit your water goal!</div>' : ''}
+      </div>
+      <button class="btn btn-ghost mt-4" onclick="S.water=0;S.waterLog=[];renderWater()"><i class="fa-solid fa-rotate-left"></i> Reset Today</button>
+    </div>
+  `;
+}
+
+if (!S.waterLog) S.waterLog = [];
+function addWater(ml) {
+  if (!ml || ml <= 0) return toast('Enter a valid amount', 'fa-exclamation-circle', 'text-red-500');
+  S.water = Math.min(S.water + ml, S.waterGoal * 1.5);
+  S.waterLog.push({ time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), amount: ml });
+  saveState();
+  renderWater();
+  if (S.water >= S.waterGoal) toast('Water goal reached!', 'fa-droplet', 'text-cyan-500');
+}
+
+// ─── Workouts ───
+const WORKOUT_PLANS = {
+  ppl: {
+    name: 'Push Pull Legs',
+    days: ['Push','Pull','Legs','Rest','Push','Pull','Legs'],
+    exercises: {
+      Push: [{name:'Bench Press',sets:4,reps:'8-10'},{name:'Overhead Press',sets:3,reps:'8-10'},{name:'Incline Dumbbell Press',sets:3,reps:'10-12'},{name:'Lateral Raises',sets:3,reps:'12-15'},{name:'Tricep Pushdowns',sets:3,reps:'10-12'},{name:'Dips',sets:3,reps:'8-12'}],
+      Pull: [{name:'Deadlift',sets:4,reps:'5-8'},{name:'Barbell Rows',sets:4,reps:'8-10'},{name:'Pull-ups',sets:3,reps:'6-12'},{name:'Face Pulls',sets:3,reps:'15-20'},{name:'Barbell Curls',sets:3,reps:'10-12'},{name:'Hammer Curls',sets:3,reps:'10-12'}],
+      Legs: [{name:'Barbell Squats',sets:4,reps:'6-8'},{name:'Romanian Deadlifts',sets:3,reps:'8-10'},{name:'Leg Press',sets:3,reps:'10-12'},{name:'Leg Curls',sets:3,reps:'10-12'},{name:'Calf Raises',sets:4,reps:'15-20'},{name:'Walking Lunges',sets:3,reps:'12 each'}]
+    }
+  },
+  upperlower: {
+    name: 'Upper Lower',
+    days: ['Upper','Lower','Rest','Upper','Lower','Rest','Rest'],
+    exercises: {
+      Upper: [{name:'Bench Press',sets:4,reps:'6-8'},{name:'Barbell Rows',sets:4,reps:'6-8'},{name:'Overhead Press',sets:3,reps:'8-10'},{name:'Pull-ups',sets:3,reps:'6-10'},{name:'Dumbbell Curls',sets:3,reps:'10-12'},{name:'Tricep Dips',sets:3,reps:'8-12'}],
+      Lower: [{name:'Barbell Squats',sets:4,reps:'6-8'},{name:'Romanian Deadlifts',sets:3,reps:'8-10'},{name:'Leg Press',sets:3,reps:'10-12'},{name:'Leg Curls',sets:3,reps:'10-12'},{name:'Calf Raises',sets:4,reps:'15-20'},{name:'Planks',sets:3,reps:'60s'}]
+    }
+  },
+  brosplit: {
+    name: 'Bro Split',
+    days: ['Chest','Back','Shoulders','Legs','Arms','Rest','Rest'],
+    exercises: {
+      Chest: [{name:'Bench Press',sets:4,reps:'8-10'},{name:'Incline Dumbbell Press',sets:4,reps:'10-12'},{name:'Cable Flyes',sets:3,reps:'12-15'},{name:'Dips',sets:3,reps:'8-12'},{name:'Push-ups',sets:3,reps:'to failure'}],
+      Back: [{name:'Deadlift',sets:4,reps:'5-8'},{name:'Barbell Rows',sets:4,reps:'8-10'},{name:'Lat Pulldowns',sets:3,reps:'10-12'},{name:'Seated Rows',sets:3,reps:'10-12'},{name:'Face Pulls',sets:3,reps:'15-20'}],
+      Shoulders: [{name:'Overhead Press',sets:4,reps:'8-10'},{name:'Lateral Raises',sets:4,reps:'12-15'},{name:'Front Raises',sets:3,reps:'12-15'},{name:'Rear Delt Flyes',sets:3,reps:'15-20'},{name:'Shrugs',sets:3,reps:'12-15'}],
+      Legs: [{name:'Squats',sets:4,reps:'6-8'},{name:'Romanian Deadlifts',sets:4,reps:'8-10'},{name:'Leg Press',sets:3,reps:'10-12'},{name:'Leg Extensions',sets:3,reps:'12-15'},{name:'Leg Curls',sets:3,reps:'12-15'},{name:'Calf Raises',sets:4,reps:'15-20'}],
+      Arms: [{name:'Barbell Curls',sets:4,reps:'8-10'},{name:'Tricep Pushdowns',sets:4,reps:'8-10'},{name:'Hammer Curls',sets:3,reps:'10-12'},{name:'Skull Crushers',sets:3,reps:'10-12'},{name:'Concentration Curls',sets:3,reps:'12-15'},{name:'Overhead Tricep Extension',sets:3,reps:'12-15'}]
+    }
+  },
+  home: {
+    name: 'Home Workout',
+    days: ['Full Body','Upper','Lower','Rest','Full Body','Upper','Core'],
+    exercises: {
+      'Full Body': [{name:'Push-ups',sets:4,reps:'15-20'},{name:'Bodyweight Squats',sets:4,reps:'20-25'},{name:'Lunges',sets:3,reps:'12 each'},{name:'Plank',sets:3,reps:'45s'},{name:'Burpees',sets:3,reps:'10-12'},{name:'Mountain Climbers',sets:3,reps:'20 each'}],
+      Upper: [{name:'Push-ups',sets:4,reps:'12-15'},{name:'Pike Push-ups',sets:3,reps:'8-12'},{name:'Diamond Push-ups',sets:3,reps:'10-12'},{name:'Tricep Dips (chair)',sets:3,reps:'12-15'},{name:'Plank to Push-up',sets:3,reps:'10 each'}],
+      Lower: [{name:'Bodyweight Squats',sets:4,reps:'25-30'},{name:'Bulgarian Split Squats',sets:3,reps:'10 each'},{name:'Glute Bridges',sets:3,reps:'15-20'},{name:'Jump Squats',sets:3,reps:'12-15'},{name:'Wall Sit',sets:3,reps:'45s'},{name:'Calf Raises',sets:3,reps:'20'}],
+      Core: [{name:'Plank',sets:3,reps:'60s'},{name:'Bicycle Crunches',sets:3,reps:'20 each'},{name:'Leg Raises',sets:3,reps:'15-20'},{name:'Russian Twists',sets:3,reps:'20 each'},{name:'Dead Bug',sets:3,reps:'12 each'},{name:'Mountain Climbers',sets:3,reps:'20 each'}]
+    }
+  }
+};
+
+function renderWorkouts() {
+  const p = S.profile;
+  const plan = WORKOUT_PLANS[S.workoutPlan];
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  const todayType = plan.days[todayIdx];
+  const todayExercises = plan.exercises[todayType] || [];
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="flex flex-wrap gap-2 mb-6">
+      ${Object.entries(WORKOUT_PLANS).map(([k,v])=>`<button class="btn btn-sm ${k===S.workoutPlan?'btn-primary':'btn-secondary'}" onclick="S.workoutPlan='${k}';renderWorkouts()">${v.name}</button>`).join('')}
+    </div>
+
+    <!-- Weekly Overview -->
+    <div class="grid grid-cols-7 gap-2 mb-6">
+      ${days.map((d,i)=>{
+        const t = plan.days[i];
+        const isToday = i===todayIdx;
+        const isRest = t==='Rest';
+        return `<div class="card p-2 text-center ${isToday?'ring-2 ring-emerald-500':''}"><div class="text-xs font-medium mb-1" style="color:${isToday?'var(--accent)':'var(--tx3)'}">${d}</div><div class="text-xs font-bold ${isRest?'opacity-40':''}" style="color:var(--tx)">${t}</div></div>`;
+      }).join('')}
+    </div>
+
+    <!-- Today's Workout -->
+    <div class="card p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <div><h3 class="font-bold text-lg" style="color:var(--tx)">Today: ${todayType}</h3><p class="text-xs" style="color:var(--tx2)">${todayExercises.length} exercises · Estimated 45-60 min</p></div>
+        <span class="text-xs font-bold px-3 py-1 rounded-full ${todayType==='Rest'?'bg-gray-100 text-gray-500 dark:bg-gray-800':'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}">${todayType==='Rest'?'Rest Day':'Workout Day'}</span>
+      </div>
+      ${todayType === 'Rest' ? '<div class="text-center py-8"><i class="fa-solid fa-bed text-3xl mb-3" style="color:var(--tx3)"></i><p style="color:var(--tx2)">Rest and recover. Your muscles grow during rest.</p></div>' : `
+      <div class="space-y-3">
+        ${todayExercises.map((ex,i) => `
+          <div class="flex items-center gap-4 p-3 rounded-xl" style="background:var(--bg3)">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-sm font-bold" style="color:var(--accent)">${i+1}</div>
+            <div class="flex-1"><div class="font-medium text-sm" style="color:var(--tx)">${ex.name}</div><div class="text-xs" style="color:var(--tx3)">${ex.sets} sets × ${ex.reps} reps</div></div>
+            <input type="text" class="input" style="width:100px;padding:6px 10px;font-size:.8rem" placeholder="Weight (kg)">
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-primary w-full justify-center mt-4" onclick="toast('Workout completed! Great job!')"><i class="fa-solid fa-check"></i> Complete Workout</button>
+      `}
+    </div>
+
+    <!-- Other Days -->
+    <div class="card p-5">
+      <h4 class="font-semibold text-sm mb-4" style="color:var(--tx)">All Exercises by Day</h4>
+      <div class="grid sm:grid-cols-2 gap-4">
+        ${[...new Set(plan.days.filter(d=>d!=='Rest'))].map(day => `
+          <div>
+            <div class="font-semibold text-sm mb-2" style="color:var(--accent)">${day}</div>
+            <div class="space-y-1">
+              ${(plan.exercises[day]||[]).map(ex=>`<div class="text-xs py-1 flex justify-between" style="color:var(--tx2)"><span>${ex.name}</span><span style="color:var(--tx3)">${ex.sets}×${ex.reps}</span></div>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ─── AI Chat ───
+function renderChat() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="max-w-2xl mx-auto flex flex-col" style="height:calc(100vh - 120px)">
+      <div class="flex-1 overflow-y-auto space-y-4 mb-4 pb-4" id="chat-messages">
+        ${S.chatMessages.length === 0 ? `
+          <div class="text-center py-8">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center mx-auto mb-4"><i class="fa-solid fa-comments text-white text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2" style="color:var(--tx)">Your AI Nutrition Coach</h3>
+            <p class="text-sm mb-6" style="color:var(--tx2)">Ask me anything about nutrition, meals, or your fitness plan.</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${['What should I eat today?','I have only eggs and rice','Create a high-protein snack','How many calories in 2 roti and dal?','Best post-workout meal?'].map(q=>`<button class="btn btn-sm btn-secondary" onclick="sendChat('${q.replace(/'/g,"\\'")}')">${q}</button>`).join('')}
+            </div>
+          </div>
+        ` : S.chatMessages.map(m => `
+          <div class="flex ${m.role==='user'?'justify-end':'justify-start'}">
+            <div class="chat-bubble ${m.role==='user'?'chat-user':'chat-ai'}">${m.text}</div>
+          </div>
+        `).join('')}
+        ${S.chatLoading ? '<div class="flex justify-start"><div class="chat-bubble chat-ai"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>' : ''}
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="text" class="input flex-1" placeholder="Ask your AI coach..." id="chat-input" onkeydown="if(event.key==='Enter')sendChat()" autocomplete="off">
+        <button class="btn btn-primary" onclick="sendChat()" ${S.chatLoading?'disabled':''}><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  `;
+  const el = document.getElementById('chat-messages');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+function sendChat(text) {
+  const input = document.getElementById('chat-input');
+  const msg = text || input?.value?.trim();
+  if (!msg || S.chatLoading) return;
+  S.chatMessages.push({ role: 'user', text: msg });
+  if (input) input.value = '';
+  S.chatLoading = true;
+  renderChat();
+
+  setTimeout(() => {
+    S.chatLoading = false;
+    const response = generateAIResponse(msg);
+    S.chatMessages.push({ role: 'ai', text: response });
+    renderChat();
+  }, 800 + Math.random() * 1200);
+}
+
+function generateAIResponse(msg) {
+  const p = S.profile;
+  const lower = msg.toLowerCase();
+
+  if (lower.includes('egg') && (lower.includes('rice') || lower.includes('only'))) {
+    return `With just eggs and rice, here's a solid high-protein day:\n\n**Breakfast:** 3 egg bhurji with 1 bowl rice (450 kcal, 28g protein)\n**Lunch:** 4 boiled eggs + 1.5 cups rice with salt/pepper (550 kcal, 34g protein)\n**Snack:** 2 boiled eggs (156 kcal, 12g protein)\n**Dinner:** 3 egg omelette with 1 bowl rice (480 kcal, 26g protein)\n\n**Total: ~1,636 kcal, 100g protein**\n\nAdd some salt, turmeric, and chili for flavor. If you have onions or tomatoes, use them!`;
+  }
+  if (lower.includes('what should i eat') || lower.includes('what to eat') || lower.includes('suggest meal')) {
+    const meal = S.meals ? S.meals.breakfast : null;
+    if (meal) return `Based on your profile (${p.goal === 'lose' ? 'fat loss' : p.goal === 'gain' ? 'muscle gain' : 'maintenance'}, ${p.diet} diet, ₹${p.budget}/day budget):\n\nFor breakfast, I'd suggest: **${meal.items.map(i=>i.name+' ×'+i.qty).join(', ')}** — ${meal.totalCal} kcal, ${meal.totalP}g protein.\n\nCheck your full meal plan in the AI Meals section for today's complete plan!`;
+    return `Based on your ${p.diet} diet and ${p.goal === 'lose' ? 'fat loss' : p.goal === 'gain' ? 'muscle gain' : 'maintenance'} goal, I'd recommend starting with a protein-rich breakfast like ${p.diet === 'nonveg' || p.diet === 'egg' ? '3 eggs with oats and a banana' : 'soy chunks with oats and peanut butter'}. Head to AI Meals for a complete personalized plan!`;
+  }
+  if (lower.includes('protein') && (lower.includes('snack') || lower.includes('snacks'))) {
+    const snacks = p.diet === 'veg' || p.diet === 'vegan' ?
+      ['Soy chunks salad (150 kcal, 26g P)', 'Peanut butter toast (250 kcal, 10g P)', 'Sprouts chaat (120 kcal, 8g P)', 'Greek yogurt with almonds (180 kcal, 14g P)'] :
+      ['Boiled eggs (156 kcal, 12g P per 2)', 'Chicken sandwich (300 kcal, 25g P)', 'Egg bhurji toast (250 kcal, 18g P)', 'Whey protein shake (150 kcal, 24g P)'];
+    return `Here are high-protein snack options for your ${p.diet} diet:\n\n${snacks.map((s,i)=>`${i+1}. ${s}`).join('\n')}\n\nMy top pick: ${snacks[0]} — easy to make and packs solid protein!`;
+  }
+  if (lower.includes('calorie') && (lower.includes('roti') || lower.includes('chapati'))) {
+    return `Here's the breakdown:\n\n**1 Roti/Chapati (40g):** 120 kcal, 3.5g protein, 20g carbs, 3.5g fat\n**1 cup Dal (200ml):** 170 kcal, 9g protein, 28g carbs, 1g fat\n\n**2 Roti + Dal = 410 kcal, 16g protein**\n\nThis is a decent base meal. To increase protein, add a serving of paneer (+18g P) or soy chunks (+26g P).`;
+  }
+  if (lower.includes('post-workout') || lower.includes('after workout') || lower.includes('after gym')) {
+    return `Optimal post-workout nutrition (within 30-45 min):\n\n**Fast-digesting protein + simple carbs:**\n${p.diet !== 'vegan' ? '• 1 scoop whey protein + 1 banana (225 kcal, 28g P)\n• 4 egg whites + 1 banana (150 kcal, 18g P)' : '• Soy chunks shake + dates (200 kcal, 26g P)\n• Sprouts + banana (170 kcal, 10g P)'}\n\n**Why?** Your muscles need amino acids for repair and carbs to replenish glycogen. The 2:1 carb-to-protein ratio is ideal for ${p.goal === 'gain' ? 'muscle growth' : 'recovery'}.`;
+  }
+  if (lower.includes('skip') && lower.includes('breakfast')) {
+    return `No worries! Here's how to adjust:\n\n1. **Add 200-300 kcal to lunch** — extra roti/rice and a protein source\n2. **Have a bigger snack** — peanut butter sandwich + banana\n3. **Don't skip dinner** — make it your largest meal today\n\nThe key is hitting your daily targets, not when you eat. Just make sure you get all your ${p.protein}g protein by end of day. Intermittent fasting actually works well for many people!`;
+  }
+  if (lower.includes('how many calorie') || lower.includes('how many protein')) {
+    return `Based on your profile:\n\n• **Daily Calories:** ${p.calories} kcal (TDEE: ${p.tdee} kcal)\n• **Protein:** ${p.protein}g (${Math.round(p.protein*4)} kcal from protein)\n• **Carbs:** ${p.carbs}g (${Math.round(p.carbs*4)} kcal from carbs)\n• **Fat:** ${p.fat}g (${Math.round(p.fat*9)} kcal from fat)\n• **Water:** ${(p.waterGoal/1000).toFixed(1)}L per day\n\nThese are calculated using the Mifflin-St Jeor equation with your activity multiplier of ${p.activity}x.`;
+  }
+  if (lower.includes('bmi') || lower.includes('body fat')) {
+    return `Your current stats:\n\n• **BMI:** ${p.bmi} (${parseFloat(p.bmi)>25?'Overweight':parseFloat(p.bmi)<18.5?'Underweight':'Normal weight'} range)\n• **Estimated Body Fat:** ${p.bodyFat}%\n• **BMR:** ${p.bmr} kcal (calories at complete rest)\n• **TDEE:** ${p.tdee} kcal (total daily energy expenditure)\n\n${parseFloat(p.bmi) > 25 ? 'A calorie deficit of 300-500 kcal below your TDEE is recommended for healthy fat loss.' : parseFloat(p.bmi) < 18.5 ? 'A calorie surplus of 300-500 kcal above TDEE with high protein will help you gain healthy weight.' : 'Your BMI is in the healthy range. Focus on body composition through strength training and adequate protein.'}`;
+  }
+  if (lower.includes('lose') || lower.includes('fat loss') || lower.includes('weight loss')) {
+    return `For effective fat loss:\n\n1. **Calorie deficit:** You're eating ${p.calories} kcal (400 below your ${p.tdee} TDEE) — this targets ~0.4kg/week loss\n2. **High protein:** ${p.protein}g/day preserves muscle during deficit\n3. **Strength training:** Keeps metabolism high\n4. **Sleep:** 7-8 hours is crucial for fat loss hormones\n5. **Patience:** Sustainable loss = 0.3-0.5kg/week\n\nAvoid crash diets — they slow metabolism and cause muscle loss. Your current plan is well-designed for steady fat loss.`;
+  }
+  if (lower.includes('gain') || lower.includes('muscle') || lower.includes('bulk')) {
+    return `For muscle gain:\n\n1. **Calorie surplus:** You're eating ${p.calories} kcal (+300 above your ${p.tdee} TDEE)\n2. **Progressive overload:** Increase weight/reps each week\n3. **Protein timing:** Spread ${p.protein}g protein across 4-5 meals\n4. **Recovery:** Muscles grow during rest, not during workouts\n5. **Target:** Aim for 0.25-0.5kg gain per week\n\nWith your ${p.diet} diet, focus on ${p.diet === 'nonveg' ? 'chicken, eggs, and fish' : 'soy chunks, paneer/tofu, dal, and whey'} as primary protein sources.`;
+  }
+
+  // Default responses
+  const defaults = [
+    `Great question! Based on your profile (${p.age}y, ${p.weight}kg, ${p.goal === 'lose' ? 'fat loss' : p.goal === 'gain' ? 'muscle gain' : 'maintenance'} goal, ${p.diet} diet), I'd recommend focusing on hitting your daily targets: ${p.calories} kcal and ${p.protein}g protein. The specific foods matter less than consistency in hitting these numbers.`,
+    `I can help with that! For your ${p.diet} diet with a ₹${p.budget}/day budget, there are lots of options. Would you like me to suggest specific meals, calculate macros for a food, or help with your workout plan?`,
+    `That's a common concern! The key principle is: your body doesn't care about individual foods — it cares about total calories and macros. As long as you hit ${p.calories} kcal and ${p.protein}g protein daily, you'll see results. Consistency beats perfection every time.`
+  ];
+  return defaults[Math.floor(Math.random() * defaults.length)];
+}
+
+// ─── Grocery List ───
+function renderGrocery() {
+  if (!S.meals) generateMeals();
+  const grouped = {};
+  Object.values(S.meals).forEach(m => {
+    m.items.forEach(item => {
+      const key = item.cat;
+      if (!grouped[key]) grouped[key] = [];
+      const existing = grouped[key].find(g => g.id === item.id);
+      if (existing) existing.qty += item.qty;
+      else grouped[key].push({ ...item });
+    });
+  });
+
+  const catLabels = {grains:'Grains & Cereals',protein:'Protein Sources',legumes:'Legumes & Dals',dairy:'Dairy',fruit:'Fruits',fats:'Nuts & Fats',curry:'Curries & Prepared',vegetable:'Vegetables',supplement:'Supplements',beverage:'Beverages'};
+
+  const totalCost = Object.values(grouped).flat().reduce((s,i) => s + i.cost * i.qty, 0);
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="flex items-center justify-between mb-6">
+      <div><p class="text-sm" style="color:var(--tx2)">Weekly grocery list based on your meal plan</p></div>
+      <div class="text-right"><div class="text-2xl font-900" style="color:var(--accent)">₹${totalCost * 7}</div><div class="text-xs" style="color:var(--tx3)">Estimated weekly cost</div></div>
+    </div>
+    <div class="space-y-4">
+      ${Object.entries(grouped).map(([cat, items]) => `
+        <div class="card p-5">
+          <h4 class="font-semibold text-sm mb-3" style="color:var(--accent)">${catLabels[cat] || cat}</h4>
+          <div class="space-y-2">
+            ${items.map((item, i) => `
+              <div class="flex items-center gap-3">
+                <input type="checkbox" class="w-5 h-5 rounded accent-emerald-600 flex-shrink-0" id="grocery-${cat}-${i}" ${S.groceryChecked[`${cat}-${i}`]?'checked':''} onchange="toggleGrocery('${cat}-${i}')">
+                <span class="text-lg">${item.icon}</span>
+                <div class="flex-1"><span class="text-sm font-medium" style="color:var(--tx)">${item.name}</span><span class="text-xs ml-2" style="color:var(--tx3)">×${item.qty}</span></div>
+                <span class="text-sm font-medium" style="color:var(--tx2)">₹${item.cost * item.qty}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="flex flex-wrap gap-3 mt-6">
+      <button class="btn btn-primary" onclick="toast('Grocery list saved!')"><i class="fa-solid fa-bookmark"></i> Save List</button>
+      <button class="btn btn-secondary" onclick="toast('PDF download would be available in the full app')"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+    </div>
+  `;
+}
+
+function toggleGrocery(key) {
+  S.groceryChecked[key] = !S.groceryChecked[key];
+}
+
+// ─── Settings ───
+function renderSettings() {
+  const p = S.profile || {};
+  document.getElementById('main-content').innerHTML = `
+    <div class="max-w-xl mx-auto space-y-6">
+      <div class="card p-6">
+        <h4 class="font-semibold mb-4" style="color:var(--tx)">Profile Information</h4>
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white font-bold text-2xl">${S.user?.avatar || 'U'}</div>
+          <div><div class="font-bold text-lg" style="color:var(--tx)">${S.user?.name || 'User'}</div><div class="text-sm" style="color:var(--tx2)">${S.user?.email || ''}</div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div><span style="color:var(--tx3)">Age</span><div class="font-medium" style="color:var(--tx)">${p.age || '-'} years</div></div>
+          <div><span style="color:var(--tx3)">Gender</span><div class="font-medium" style="color:var(--tx)">${p.gender || '-'}</div></div>
+          <div><span style="color:var(--tx3)">Height</span><div class="font-medium" style="color:var(--tx)">${p.height || '-'} cm</div></div>
+          <div><span style="color:var(--tx3)">Weight</span><div class="font-medium" style="color:var(--tx)">${p.weight || '-'} kg</div></div>
+          <div><span style="color:var(--tx3)">Goal</span><div class="font-medium capitalize" style="color:var(--tx)">${p.goal === 'lose' ? 'Lose Fat' : p.goal === 'gain' ? 'Gain Muscle' : p.goal || 'Maintain'}</div></div>
+          <div><span style="color:var(--tx3)">Diet</span><div class="font-medium" style="color:var(--tx)">${p.diet === 'veg' ? 'Vegetarian' : p.diet === 'vegan' ? 'Vegan' : p.diet === 'egg' ? 'Eggitarian' : p.diet || 'Non-Veg'}</div></div>
+          <div><span style="color:var(--tx3)">Budget</span><div class="font-medium" style="color:var(--tx)">₹${p.budget || '-'}/day</div></div>
+          <div><span style="color:var(--tx3)">BMI</span><div class="font-medium" style="color:var(--tx)">${p.bmi || '-'}</div></div>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h4 class="font-semibold mb-4" style="color:var(--tx)">Nutrition Targets</h4>
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div><span style="color:var(--tx3)">BMR</span><div class="font-bold" style="color:var(--tx)">${p.bmr || '-'} kcal</div></div>
+          <div><span style="color:var(--tx3)">TDEE</span><div class="font-bold" style="color:var(--tx)">${p.tdee || '-'} kcal</div></div>
+          <div><span style="color:var(--tx3)">Daily Calories</span><div class="font-bold" style="color:var(--accent)">${p.calories || '-'} kcal</div></div>
+          <div><span style="color:var(--tx3)">Protein</span><div class="font-bold" style="color:var(--accent)">${p.protein || '-'}g</div></div>
+          <div><span style="color:var(--tx3)">Carbs</span><div class="font-bold" style="color:var(--tx)">${p.carbs || '-'}g</div></div>
+          <div><span style="color:var(--tx3)">Fat</span><div class="font-bold" style="color:var(--tx)">${p.fat || '-'}g</div></div>
+          <div><span style="color:var(--tx3)">Water Goal</span><div class="font-bold" style="color:var(--tx)">${(p.waterGoal || S.waterGoal || 0)/1000}L</div></div>
+          <div><span style="color:var(--tx3)">Target Weight</span><div class="font-bold" style="color:var(--tx)">${p.targetWeight || '-'} kg</div></div>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h4 class="font-semibold mb-4" style="color:var(--tx)">Preferences</h4>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between"><div><div class="text-sm font-medium" style="color:var(--tx)">Dark Mode</div><div class="text-xs" style="color:var(--tx3)">Toggle dark theme</div></div><div class="pricing-toggle ${S.dark?'on':''}" onclick="toggleDark();renderSettings()"></div></div>
+          <div class="flex items-center justify-between"><div><div class="text-sm font-medium" style="color:var(--tx)">Meal Reminders</div><div class="text-xs" style="color:var(--tx3)">Get notified at meal times</div></div><div class="pricing-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="flex items-center justify-between"><div><div class="text-sm font-medium" style="color:var(--tx)">Water Reminders</div><div class="text-xs" style="color:var(--tx3)">Hourly water reminders</div></div><div class="pricing-toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="flex items-center justify-between"><div><div class="text-sm font-medium" style="color:var(--tx)">Workout Reminders</div><div class="text-xs" style="color:var(--tx3)">Daily workout notification</div></div><div class="pricing-toggle" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h4 class="font-semibold mb-4" style="color:var(--tx)">Account</h4>
+        <div class="space-y-3">
+          <button class="btn btn-secondary w-full justify-start" onclick="S.page='wizard';S.wizardStep=0;renderWizard()"><i class="fa-solid fa-user-pen"></i> Edit Profile</button>
+          <button class="btn btn-secondary w-full justify-start" onclick="toast('Data exported!')"><i class="fa-solid fa-download"></i> Export My Data</button>
+          <button class="btn w-full justify-start text-red-500" style="background:var(--bg3)" onclick="if(confirm('Delete all data?')){localStorage.clear();logout();}"><i class="fa-solid fa-trash"></i> Delete Account</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── State Persistence ───
+function saveState() {
+  if (!S.user) return;
+  localStorage.setItem('nf-user', JSON.stringify({
+    user: S.user, profile: S.profile,
+    water: S.water, progressData: S.progressData,
+    meals: S.meals, chatMessages: S.chatMessages
+  }));
+}
+
+// ─── Start App ───
+init();
+</script>
+</body>
+</html>
